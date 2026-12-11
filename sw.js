@@ -16,6 +16,6 @@ self.addEventListener('fetch', e => {
   return;
  }
  if (/\/storage\/v1\/object\/public\//.test(u.pathname) || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
-  e.respondWith(caches.open(C).then(c => c.match(r).then(hit => hit || fetch(r).then(res => put(r, res)))));
+  e.respondWith(caches.open(C).then(c => c.match(r.url).then(hit => hit || fetch(r.url, { mode: 'cors', credentials: 'omit' }).then(res => put(r.url, res)).catch(() => fetch(r)))));
  }
 });
