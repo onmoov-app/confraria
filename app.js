@@ -36,6 +36,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#l
 const PEOPLE = D.PEOPLE;
 const person = n => PEOPLE.find(p => p.n === n);
 let ME = LS.get('me', '');
+/* nome trocado nos dados: quem já tinha escolhido o nome antigo neste aparelho continua identificado */
+{ const al = (D.ALIAS || {})[ME]; if (al) { ME = al; LS.set('me', ME) } }
 const myFam = () => (person(ME) || {}).f || '';
 const turma = () => S.config.turma || D.DEF_TURMA;
 const famById = id => turma().familias.find(f => f.id === id);
