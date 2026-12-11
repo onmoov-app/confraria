@@ -31,6 +31,8 @@ function open(D, code, pasta) {
   },
   sair() { ls.del('k'); ls.del('pasta'); location.reload() }
  };
+ /* iPhone: o app instalado não enxerga o que o Safari guardou, então o atalho leva o código junto */
+ try { const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if (ios && !navigator.standalone) { const o = location.origin + location.pathname; const mf = { name: 'Confraria on the Beach', short_name: 'Confraria', start_url: o + '#k=' + code, scope: o, display: 'standalone', background_color: '#17a9bd', theme_color: '#f9efd8', icons: [{ src: o + 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: o + 'icon-512.png', sizes: '512x512', type: 'image/png' }] }; const l = document.querySelector('link[rel=manifest]'); if (l) l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(mf)) } } catch (e) {}
  try { window.__startApp(D, CTX) } catch (e) { console.error(e); gate('O app não abriu neste navegador. Atualize a página.'); return }
  document.body.classList.remove('boot'); $('gate').hidden = true;
 }
@@ -53,6 +55,8 @@ async function start(code, typed) {
  try { open(await getData(pasta), code, pasta) } catch (e) { gate('Não deu para carregar os dados da viagem. Confira a internet e tente de novo.'); $('gateIn').value = code }
 }
 $('gateForm').addEventListener('submit', e => { e.preventDefault(); const c = clip($('gateIn').value); if (c.length < 6) { gate('Digite o código que veio no link do grupo.'); return } start(c, true) });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__inst = e; document.dispatchEvent(new Event('cotb-inst')) });
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}) });
 let code = null; const m = (location.hash + '&' + location.search).match(/[#?&]k=([A-Za-z0-9_-]{6,80})/);
 if (m) { code = m[1].toLowerCase(); try { history.replaceState(null, '', location.pathname) } catch (e) {} }
 start(code || ls.get('k'), false);
