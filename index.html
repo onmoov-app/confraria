@@ -6,8 +6,8 @@
 <title>Confraria on the Beach</title>
 <meta name="description" content="O app da turma para a praia de dezembro.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1463d6">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f9efd8">
+<meta name="color-scheme" content="light">
 <meta property="og:title" content="Confraria on the Beach">
 <meta property="og:description" content="O app da turma para a praia de dezembro. Abra pelo link do grupo.">
 <meta property="og:image" content="https://confraria.onmoov.com.br/previa.jpg">
@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="Confraria">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 /* IDEIA: as cores saem da ilustração da capa (céu azul, mar turquesa, sol amarelo, guarda-sol coral) sobre uma base branca e limpa.
    LAYOUT: barra no topo, menu lateral com tudo, quatro atalhos fixos embaixo no celular; início curto, cada assunto na sua página com abas. */
@@ -571,6 +571,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <h1 id="h1"><span class="spl">Confraria</span><em>on the Beach</em></h1>
   <div class="meta"><span>18 a 23 de dezembro</span><span>Coroados, Guaratuba</span><span>4 famílias, 15 pessoas</span></div>
  </div></div>
+ <svg class="hwave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".6" d="M0 34C160 6 330 62 520 36S880 4 1070 38s260 26 370-8V80H0Z"/><path fill="#f9efd8" d="M0 50C180 20 350 78 540 52S900 20 1090 54s250 24 350-6V80H0Z"/></svg>
  <div class="hint" id="hint">Arraste para passear pela praia · toque nas pessoas</div>
 </header>
 
@@ -772,6 +773,145 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 <div class="lbx" id="lbx" hidden role="dialog" aria-label="Foto ampliada"><button class="x" id="lbxX" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button><button class="nv p" id="lbxP" aria-label="Foto anterior">‹</button><button class="nv n" id="lbxN" aria-label="Próxima foto">›</button><img id="lbxI" alt=""><p id="lbxT"></p><div class="lbxa" id="lbxA"></div></div>
 <canvas id="confetti"></canvas>
 
+<style>
+/* VISUAL PRAIA: a página é a praia de cima a baixo. Céu e desenho na capa, espuma, areia no meio com o conteúdo, e o mar fechando o pé da página.
+   Cores do desenho: areia, mar turquesa, sol, coral do guarda-sol. Sempre claro. Formas redondas, ondas e o toldo listrado do guarda-sol. */
+:root,:root[data-theme]{color-scheme:light;
+--bg:#f9efd8;--paper:#fffdf6;--ink:#173a57;--mute:#75684f;--line:#ecdcb6;
+--deep:#0b7f93;--deep2:#086577;--sea:#12a5b4;--sun:#ffc431;--coral:#ee5a3a;--sky:#2f8fe0;
+--ok:#19895f;--bad:#cf3b2c;--chip:#f4e6c6;--tint:#dff3f1;
+--sh:0 2px 0 rgba(180,140,70,.10),0 14px 30px -18px rgba(150,105,40,.45);--r:26px;--nav:74px;
+--disp:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;--script:'Yellowtail','Brush Script MT',cursive}
+html,body{background:var(--bg)}
+body{padding-bottom:0}
+h1,h2,h3,h4,.big,.sec{font-family:var(--disp);letter-spacing:-.025em}
+h3{font-size:20px}
+.card{border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+.k{font:400 19px/1 var(--script);letter-spacing:0;text-transform:none;color:var(--coral);margin-bottom:8px;gap:8px}
+.k .ic{width:17px;height:17px;color:var(--sea)}
+.btn{border-radius:99px;background:var(--deep);box-shadow:0 3px 0 var(--deep2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep2)}
+.btn.ghost{background:var(--paper);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.coral{background:var(--coral);box-shadow:0 3px 0 #c8442a}.btn.sun{background:var(--sun);box-shadow:0 3px 0 #dba217}
+.btn.sm{border-radius:99px}
+.inp{border-radius:16px}
+
+/* topo e menus */
+.top{background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:0}
+.top b{font-family:var(--disp);font-size:18px}
+.mebtn{border:1.5px solid var(--line)}.mebtn.none{background:var(--coral);border-color:var(--coral)}
+.side{background:var(--paper);border-right:1.5px solid var(--line)}
+.brand{position:relative;padding:26px 16px 12px}
+.brand::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,var(--coral) 0 18px,#fff3dc 18px 36px);-webkit-mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat;mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat}
+.brand img{border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(150,105,40,.35)}
+.brand b{font-family:var(--disp)}
+.side h5{font:400 17px/1 var(--script);letter-spacing:0;text-transform:none;color:var(--coral);margin:16px 12px 6px}
+.side nav a{border-radius:99px}.side nav a .ic{color:var(--sea)}
+.side nav a.on{background:var(--tint);color:var(--deep2)}
+.side .who{border-radius:20px;background:var(--bg);border:1.5px solid var(--line)}
+.side .inv{border-radius:99px;border:1.5px dashed var(--sea)}
+.nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:28px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--paper) 96%,transparent);box-shadow:0 10px 30px -10px rgba(120,80,20,.5)}
+.nav a,.nav button{border-radius:20px;color:var(--mute);gap:2px;padding:5px 0 4px}
+.nav .ic{width:22px;height:22px;padding:5px;box-sizing:content-box;border-radius:50%;transition:background .25s,transform .25s}
+.nav a.on{color:var(--ink)}.nav a.on .ic{background:var(--sun);color:#5a3c00;transform:translateY(-2px);box-shadow:0 3px 0 #dba217}
+.toast{bottom:calc(var(--nav) + 34px)}
+.fab{bottom:calc(var(--nav) + 30px + env(safe-area-inset-bottom));box-shadow:0 4px 0 #c8442a,0 14px 26px -10px rgba(200,68,42,.6)}
+
+/* cabeçalho das páginas: faixa de mar com o sol e a espuma */
+.ph{position:relative;margin:0 -16px;padding:20px 20px 46px;color:#fff;overflow:hidden;background:linear-gradient(180deg,#3aa6e6 0%,#17a9bd 58%,#0d93a6 100%)}
+.ph::before{content:"";position:absolute;right:-40px;top:-52px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#ffe483 0 36%,rgba(255,228,131,.38) 37% 56%,rgba(255,228,131,.16) 57% 72%,transparent 73%)}
+.ph::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='.55' d='M0 34C160 6 330 62 520 36S880 4 1070 38s260 26 370-8V80H0Z'/%3E%3Cpath fill='%23f9efd8' d='M0 50C180 20 350 78 540 52S900 20 1090 54s250 24 350-6V80H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.ph h2,.ph p{padding-right:58px}
+.ph h2{position:relative;font-size:clamp(28px,6vw,36px);color:#fff;text-shadow:0 2px 0 rgba(8,80,100,.25)}
+.ph p{position:relative;color:rgba(255,255,255,.95);font-weight:600;max-width:52ch}
+.ph a{color:#fff}
+@media(min-width:1024px){.ph{margin:16px 0 0;border-radius:30px;padding:26px 28px 50px}}
+.subtabs{padding-top:6px}
+.subtabs button{border:1.5px solid var(--line);color:var(--ink)}
+.subtabs button.on{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 3px 0 #c8442a}
+.chip{border:1.5px solid var(--line)}.chip.on{background:var(--deep);border-color:var(--deep)}
+.seg{border-radius:99px}.seg button{border-radius:99px}.seg button.on{color:var(--deep2)}
+.pill.ok{background:#dcf5ea}.pill.no{background:#fde4df}
+.empty{border:1.5px dashed var(--line);border-radius:20px}
+.tl time{color:var(--coral)}
+.tl li{border-top:1.5px dashed var(--line)}
+
+/* folha com o toldo do guarda-sol */
+.sheet{position:relative;border-radius:30px 30px 0 0;padding-top:26px}
+.sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;border-radius:30px 30px 0 0;background:repeating-linear-gradient(90deg,var(--coral) 0 18px,#fff3dc 18px 36px)}
+.sheet .grab{display:none}
+@media(min-width:700px){.sheet{border-radius:30px}}
+.who-grid button{border-radius:20px;border:1.5px solid var(--line)}
+.who-grid button[aria-pressed=true]{border-color:var(--sea);background:var(--tint)}
+.pick button{border:1.5px solid var(--line)}
+
+/* capa */
+.hero{--hh:min(58svh,500px)}
+.hero .hshade{background:linear-gradient(180deg,rgba(20,110,190,.30),rgba(20,110,190,0) 30%)}
+.hero .htxt{text-shadow:0 2px 0 rgba(10,70,130,.35),0 6px 22px rgba(10,60,120,.35)}
+.hero .htxt .kick{font:400 22px/1 var(--script);letter-spacing:0;text-transform:none;color:#fff3b8;margin-bottom:8px}
+.hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(50px,11vw,84px);letter-spacing:-.04em}
+.hero h1 em{font:400 .62em/1 var(--script);letter-spacing:0;color:var(--sun);margin:.08em 0 0 .25em;transform:rotate(-4deg);transform-origin:left center;text-shadow:0 2px 0 #b85c00,0 0 16px rgba(10,60,120,.6),0 0 3px rgba(10,60,120,.5)}
+.hero .meta{margin-top:14px;gap:6px}
+.hero .meta span{padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.9);color:var(--ink);font-size:12.5px;font-weight:800;text-shadow:none}
+.hero .hwave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:42px;z-index:2;pointer-events:none;display:block}
+.hero .hint{bottom:46px;background:rgba(255,255,255,.9);color:var(--ink)}
+
+/* início */
+.home{gap:16px;padding-top:6px}
+.hrow .card{border:0;color:#fff;position:relative;overflow:hidden;padding:16px 16px 18px}
+.hrow .card .k{color:#fff}.hrow .card .k .ic{color:#fff}
+.hrow .card:first-child{background:radial-gradient(circle 62px at calc(100% - 18px) 6px,#ffe88f 0 98%,transparent 100%),linear-gradient(150deg,#ffbe2e,#f58a2a);box-shadow:0 5px 0 #d8791c,0 16px 28px -14px rgba(216,121,28,.7)}
+.hrow .card:first-child .k,.hrow .card:first-child .cd b,.hrow .card:first-child .cdx b{color:#5a2f00}
+.hrow .card:first-child .cd span,.hrow .card:first-child .cdx span{color:#7a4700}
+.cd b{font-family:var(--disp);font-size:34px}
+#wxMini{background:linear-gradient(170deg,#3aa6e6,#17a9bd 70%,#0d93a6);box-shadow:0 5px 0 #0a7d8e,0 16px 28px -14px rgba(10,125,142,.7)}
+#wxMini .wxm b{font-family:var(--disp);font-size:34px;color:#fff}#wxMini .wxm span{color:rgba(255,255,255,.9)}
+#wxMini .small{color:rgba(255,255,255,.95)!important}
+#wxMini .wi{color:#fff}#wxMini .wi.sol,#wxMini .wi.parcial{color:#ffe483}
+.ag{border-radius:22px;background:var(--paper);border:1.5px dashed var(--sea);padding:13px 16px}
+.ag>.ic{color:var(--coral)}.ag .go{color:var(--sea)}
+#todayCard{position:relative;padding-top:32px;overflow:hidden}
+#todayCard::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,var(--coral) 0 18px,#fff3dc 18px 36px);-webkit-mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat;mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat}
+/* atalhos: boias redondas */
+.tiles{grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:6px 0 2px}
+.tl2{align-items:center;text-align:center;gap:8px;padding:0;background:transparent;border:0;box-shadow:none;border-radius:20px}
+.tl2:active{transform:scale(.94)}
+.tic{width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 5px 0 rgba(150,105,40,.28),0 14px 22px -12px rgba(150,105,40,.7);position:relative}
+.tic::after{content:"";position:absolute;left:9px;top:7px;width:18px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);transform:rotate(-28deg)}
+.tic .ic{width:26px;height:26px;stroke-width:2}
+.tl2 b{font-size:13px;line-height:1.2;font-weight:800}
+.tl2 span span{display:none}
+.tiles .tl2:nth-child(1) .tic{background:linear-gradient(160deg,#35c0a0,#12a08a)!important}
+.tiles .tl2:nth-child(2) .tic{background:linear-gradient(160deg,#4fb0f0,#2f8fe0)!important}
+.tiles .tl2:nth-child(3) .tic{background:linear-gradient(160deg,#ff7d5a,#ee5a3a)!important}
+.tiles .tl2:nth-child(4) .tic{background:linear-gradient(160deg,#25bccb,#0e97a8)!important}
+.tiles .tl2:nth-child(5) .tic{background:linear-gradient(160deg,#ff9ab3,#f06a8e)!important}
+.tiles .tl2:nth-child(6) .tic{background:linear-gradient(160deg,#ffd24d,#f7a81b)!important}
+.tiles .tl2:nth-child(7) .tic{background:linear-gradient(160deg,#9bd35a,#5fae3a)!important}
+.tiles .tl2:nth-child(8) .tic{background:linear-gradient(160deg,#ffa25e,#f27c2b)!important}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(8,1fr)}.tic{width:70px;height:70px}}
+.tstrip{border-radius:99px;padding:10px 16px 10px 12px}
+.tstrip b{font-family:var(--disp);font-size:17px}
+.av{border:2px solid #fff;box-shadow:0 2px 5px rgba(150,105,40,.35)}
+#syncPill{font:400 18px/1.2 var(--script);color:var(--sea)!important}#syncPill.off{color:var(--bad)!important}
+
+/* tempo */
+.wxd .rain i{background:var(--sea)}.wxp .hi{background:var(--deep)}.wxp .mid b{color:var(--deep2)}
+.wxd .d b{font-family:var(--disp)}.wxd .t b{font-family:var(--disp)}
+.wxd.hoje{border-color:var(--coral)}
+.wi.chuva,.wi.garoa,.wi.trovoada{color:var(--sky)}
+
+/* o mar fecha a página */
+main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;padding:66px 16px 0;height:calc(112px + var(--nav) + env(safe-area-inset-bottom));text-align:center;color:#fff;font:400 26px/1 var(--script);text-shadow:0 2px 0 rgba(8,80,100,.3);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 30C170 4 340 58 530 32S890 2 1080 34s250 26 360-6V80H0Z'/%3E%3Cpath fill='%2327b3c4' d='M0 42C180 14 350 70 540 44S900 14 1090 46s250 24 350-6V80H0Z'/%3E%3C/svg%3E") top/100% 46px no-repeat,linear-gradient(180deg,transparent 45px,#27b3c4 45px,#12a0b3 60%,#0c8a9d)}
+@media(min-width:1024px){main::after{height:150px}.toast{bottom:28px}}
+
+/* entrada */
+#gate{background:linear-gradient(180deg,rgba(47,143,224,.55),rgba(18,165,180,.82) 55%,rgba(11,127,147,.92)),url(poster.jpg) center/cover #17a9bd}
+.gcard h1{font-family:var(--disp);font-size:40px}.gcard h1 em{font:400 .7em/1 var(--script);transform:rotate(-4deg);margin-top:-2px}
+.gcard img{border-radius:50%;border:4px solid #fff}
+#gateIn{border-radius:99px;text-align:center}#gateForm button{border-radius:99px;box-shadow:0 4px 0 #dba217}
+</style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="app.js?v=368e7bf5"></script>
 <script src="boot.js?v=a6dae967"></script>
