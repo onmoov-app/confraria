@@ -457,6 +457,13 @@ body.boot{overflow:hidden}
 /* ---------- casa ---------- */
 .meal{display:grid;grid-template-columns:74px minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
 .meal:first-of-type{border-top:0}.meal b{font-weight:800;color:var(--deep);font-size:13.5px}
+.cpp{display:grid;gap:6px}.cpf{margin:10px 0 0;font:800 11px var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}.cpf:first-child{margin-top:0}
+.cpr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.cpr .nm{display:flex;gap:8px;align-items:center;font-weight:700;min-width:0}.cpr .nm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cph span{width:84px;display:inline-flex;gap:5px;align-items:center;justify-content:center;font:800 11px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.cph span:first-child{width:auto}.cph .ic{width:14px;height:14px}.cph+.cpf{margin-top:0}
+.lv{min-height:38px;width:84px;padding:0 6px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 12.5px var(--font);display:inline-flex;gap:5px;align-items:center;justify-content:center;cursor:pointer}.lv .ic{width:15px;height:15px;flex:none}
+.lv[data-v="0"]{border-style:dashed;color:var(--mute)}.lv[data-v="1"]{background:var(--chip)}.lv[data-v="2"]{background:var(--tint);color:var(--deep);border-color:transparent}.lv[data-v="3"]{background:var(--coral);color:#fff;border-color:transparent}
+.lv.none{visibility:hidden}.cps{margin:14px 0 4px;font-weight:800;font-size:14px}
+@media (max-width:360px){.lv,.cph span{width:76px}.lv{font-size:12px}}
 .calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.calc .inp{text-align:center;font-weight:800}
 table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:9px 4px;border-top:1px solid var(--line)}td.n{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .esc{overflow-x:auto}.esc table{min-width:560px}.esc th{font:800 11.5px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);text-align:left;padding:6px 4px}
@@ -720,7 +727,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="cardapio">Cardápio</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button><button data-t="sos">Emergência</button></div>
   <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">Toque num nome para trocar a família daquele dia.</p><div class="esc" id="esc"></div></div></div>
   <div class="pane" data-p="cardapio" hidden><div class="grid" id="menu"></div></div>
-  <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Ajuste quem come e quem bebe. Conta para um churrasco de noite.</p><div class="calc"><div><label class="lb" for="cA">Adultos</label><input class="inp" id="cA" type="number" min="0" max="40" value="9"></div><div><label class="lb" for="cC">Crianças</label><input class="inp" id="cC" type="number" min="0" max="40" value="5"></div><div><label class="lb" for="cB">Bebem cerveja</label><input class="inp" id="cB" type="number" min="0" max="40" value="6"></div></div><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
+  <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
   <div class="pane" data-p="compras" hidden><div class="card"><h3>Lista do mercado</h3><p class="small muted" style="margin:4px 0 12px">Quem for ao mercado marca o que já pegou.</p><form class="add" id="fc" style="margin-top:0"><input class="inp" id="cIn" maxlength="60" placeholder="Adicionar item" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form><div class="sug" id="sug"></div><div id="cList"></div><div class="row"><button class="btn ghost" id="cClr">Limpar marcados</button><button class="btn ghost" id="cCp"><svg class="ic"><use href="#i-copy"/></svg>Copiar lista</button></div></div></div>
   <div class="pane" data-p="regras" hidden><div class="cols">
    <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos, piscina, ar e Wi-Fi, a 50 m da praia.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
@@ -766,7 +773,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 <canvas id="confetti"></canvas>
 
 <script src="hero.js?v=b386fa1c"></script>
-<script src="app.js?v=ef67295b"></script>
+<script src="app.js?v=368e7bf5"></script>
 <script src="boot.js?v=a6dae967"></script>
 </body>
 </html>
