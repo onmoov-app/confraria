@@ -622,7 +622,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    </div>
    <p class="small muted" style="margin-top:14px">Tempos estimados com médias de estrada (85 km/h no planalto, 70 na serra) mais as paradas. Sexta antes do Natal tem fila na descida da serra: confira o Waze no dia. Pedágio de carro sem tag, por sentido, em dezembro de 2026: cerca de R$ 84 entre Maringá e Curitiba, mais R$ 13,50 para quem sai de Paranavaí, R$ 11,80 por Garuva ou R$ 23,30 pela BR-277. A ponte não cobra pedágio. Em Marialva, Mauá da Serra e Presidente Castelo Branco a cobrança é por pórtico, sem cabine: sem tag, pague depois pelo site da concessionária.</p>
   </div>
-  <div class="pane" data-p="comboio" hidden><div class="convoy" id="convoy"></div><div id="convoyNotes"></div></div>
+  <div class="pane" data-p="comboio" hidden><figure class="cvfoto"><img data-img="carros-v1.jpg" alt="Caricatura das quatro famílias, cada uma no seu carro, a caminho da praia" loading="lazy"></figure><div class="convoy" id="convoy"></div><div id="convoyNotes"></div></div>
  </div>
 </section>
 
@@ -1175,11 +1175,19 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .wxcp text{font:800 7.5px var(--font);fill:var(--mute);text-anchor:middle}.wxag{transform-origin:30px 30px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}.wxag path{fill:var(--coral)}
 #wxAgT{display:block;font-size:11px;font-weight:800;color:var(--mute);line-height:1.2}
 @media(prefers-reduced-motion:reduce){.wxsc *,.wxg .b,.wxg .ln,.wxg .ld,.wxg .ar,.wxg .sv,.wxgr div{animation:none!important}.wxg .ln{stroke-dashoffset:0}}
+
+/* ---------- caricatura da turma e carro de cada família ---------- */
+.cvfoto{margin:0 0 14px;position:relative;border-radius:var(--r);overflow:hidden;border:3px solid #fffdf6;box-shadow:0 4px 0 rgba(150,105,40,.22),0 16px 22px -14px rgba(150,105,40,.6);background:var(--chip)}
+.cvfoto img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.cvfoto figcaption{position:absolute;left:12px;bottom:12px;padding:6px 14px;border-radius:99px;background:rgba(255,253,246,.92);font:400 18px/1.1 var(--script);color:var(--coral)}
+@media(min-width:900px){.cvfoto{max-width:720px}}
+.cvcar{float:right;width:108px;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;border-radius:16px;margin:-6px -6px 8px 12px;border:2.5px solid #fffdf6;box-shadow:0 3px 0 rgba(150,105,40,.22)}.cv::after{content:"";display:block;clear:both}
+.famc{overflow:hidden}.famcar{display:block;width:calc(100% + 36px);max-width:none;margin:-18px -18px 14px;aspect-ratio:16/9;object-fit:cover;object-position:50% 35%}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
 <script src="guia.js?v=6505e9e8"></script>
-<script src="app.js?v=97311929"></script>
+<script src="app.js?v=66898ca0"></script>
 <script src="boot.js?v=d8e9832c"></script>
 </body>
 </html>
