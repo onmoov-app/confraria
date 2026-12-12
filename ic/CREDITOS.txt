@@ -1,2 +1,2 @@
-Ícones dos atalhos do Início: desenhados para este app (aquarela e lápis, na linha do desenho da capa).
-Gerados por coroados/icones (SVG com filtros, exportado em WebP).
+Arte dos atalhos do Início: imagem enviada pelo Jô em 12/12/2026 (oito cartões ilustrados).
+Cada cartão foi recortado e teve o texto pintado removido; o nome aparece por cima, na fonte do app.
