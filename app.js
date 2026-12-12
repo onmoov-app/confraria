@@ -803,11 +803,36 @@ $('#tips').innerHTML = D.TIPS.map(([h, l]) => `<div class="card"><h3>${h}</h3><u
 
 /* ---------- textos e imagens que não ficam no código ---------- */
 { const T = D.TXT || {}; $$('[data-txt]').forEach(e => { const v = T[e.dataset.txt]; if (v != null) e.innerHTML = v }); $$('[data-img]').forEach(e => { e.src = BASE + e.dataset.img }); $$('[data-geo]').forEach(e => { e.href = e.dataset.geo === 'waze' ? `https://waze.com/ul?ll=${D.HOUSE.g}&navigate=yes` : `https://www.google.com/maps/dir/?api=1&destination=${D.HOUSE.g}` }) }
+/* ---------- abertura: vídeo da turma, uma vez por dia, só começa com um toque (por causa do som) ---------- */
+const AB_ARQ = 'abertura-v1.mp4';
+function abertura(forcar) {
+ const hoje = spDay();
+ if (!forcar && (LS.get('ab', '') === hoje || navigator.onLine === false)) return false;
+ if (document.querySelector('.ab')) return true;
+ LS.set('ab', hoje);
+ const el = document.createElement('div'); el.className = 'ab'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Abertura da Confraria');
+ el.innerHTML = `<video class="abv" src="${BASE + AB_ARQ}" playsinline preload="auto"></video><div class="abi"><p class="abt"><b>Confraria</b><em>on the Beach</em></p><button class="abgo" id="abGo">${ic('car')}Dar a partida</button><p class="abn">A abertura tem som e dura 10 segundos.</p><button class="abpu" id="abPu">Entrar sem ver</button></div><button class="abx" id="abX" hidden>Pular</button>`;
+ document.body.appendChild(el);
+ const v = el.querySelector('video'); let fim = false, espera;
+ const fechar = () => { if (fim) return; fim = true; clearTimeout(espera); try { v.pause() } catch (e) {} el.classList.add('sai'); setTimeout(() => el.remove(), 380); document.removeEventListener('keydown', tecla); if (!ME) setTimeout(() => openWho(true), 400) };
+ const tecla = e => { if (e.key === 'Escape') fechar() };
+ document.addEventListener('keydown', tecla);
+ v.addEventListener('ended', fechar); v.addEventListener('error', fechar);
+ el.querySelector('#abPu').addEventListener('click', fechar); el.querySelector('#abX').addEventListener('click', fechar);
+ el.querySelector('#abGo').addEventListener('click', () => {
+  el.classList.add('toca'); el.querySelector('#abX').hidden = false;
+  const p = v.play(); if (p && p.catch) p.catch(fechar);
+  espera = setTimeout(() => { if (v.currentTime < .05) fechar() }, 7000);   /* sem sinal: não prende ninguém */
+ });
+ setTimeout(() => { const b = el.querySelector('#abGo'); b && b.focus({ preventScroll: true }) }, 80);
+ return true;
+}
+{ const b = $('#abBtn'); b && b.addEventListener('click', () => { closeSide(); abertura(true) }) }
 /* ---------- start ---------- */
 function renderAll() { renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 route();
-if (!ME) setTimeout(() => openWho(true), 1800);
+if (!abertura()) { if (!ME) setTimeout(() => openWho(true), 1800) }
 connect();
 };

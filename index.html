@@ -505,6 +505,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <a href="#turma" data-go="turma" data-nav><svg class="ic"><use href="#i-heart"/></svg>Quem vai</a>
   <a href="#casa" data-go="casa" data-sub="sos" data-nav><svg class="ic"><use href="#i-cross"/></svg>Emergência</a>
  </nav>
+ <button class="inv" id="abBtn"><svg class="ic"><use href="#i-car"/></svg>Ver a abertura</button>
  <button class="inv" id="instBtn"><svg class="ic"><use href="#i-plus"/></svg>Instalar o app no celular</button>
  <button class="inv" id="invBtn"><svg class="ic"><use href="#i-users"/></svg>Convidar alguém da turma</button>
  <button class="who" id="sideWho"></button>
@@ -953,9 +954,28 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .cropbox canvas:active{cursor:grabbing}
 .cropz{display:block;width:min(280px,70vw);margin:0 auto 14px;accent-color:var(--coral)}
 .whofoto{margin-top:12px;width:100%;justify-content:center}
+
+/* ---------- abertura ---------- */
+.ab{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:linear-gradient(#3a96e2,#17a9bd 55%,#0b7f93);transition:opacity .35s}
+.ab.sai{opacity:0;pointer-events:none}
+.ab.toca{background:linear-gradient(#3a96e2 0 50%,#5f5562 50% 100%)}
+.abv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.ab.toca .abv{opacity:1}.ab.toca .abi{display:none}
+.abi{position:relative;display:grid;justify-items:center;gap:16px;padding:24px;text-align:center}
+.abt{margin:0 0 6px;line-height:1;color:#fff;display:grid;justify-items:center;text-shadow:0 3px 0 rgba(8,101,119,.4)}
+.abt b{font:800 clamp(46px,13vw,76px)/1 var(--disp);letter-spacing:-.04em}
+.abt em{font:400 clamp(30px,8.5vw,48px)/1 var(--script);color:var(--sun);text-shadow:0 2px 0 #b85c00;transform:rotate(-4deg) translateX(18%)}
+.abgo{display:inline-flex;align-items:center;gap:10px;min-height:66px;padding:0 32px;border:0;border-radius:99px;background:var(--sun);color:#5a3c00;font:800 21px/1 var(--disp);box-shadow:0 5px 0 #dba217,0 14px 28px rgba(8,60,80,.3);cursor:pointer}
+.abgo:active{transform:translateY(3px);box-shadow:0 2px 0 #dba217}
+.abgo:focus-visible,.abpu:focus-visible,.abx:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.abgo .ic{width:26px;height:26px}
+.abn{margin:0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.92)}
+.abpu{border:0;background:none;padding:10px 14px;color:#fff;font:700 15px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.abx{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;border:0;border-radius:99px;padding:9px 16px;background:rgba(255,255,255,.92);color:var(--ink);font:800 14px var(--font);cursor:pointer}
+.abx[hidden]{display:none}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
-<script src="app.js?v=a16434e3"></script>
+<script src="app.js?v=2897783c"></script>
 <script src="boot.js?v=176dfc8d"></script>
 </body>
 </html>
