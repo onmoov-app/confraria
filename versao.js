@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const meta = document.querySelector('meta[name="cotb-v"]'); if (!meta || !/^https?:$/.test(location.protocol)) return;
-const MINHA = meta.content, cfg = { cada: 120000, parado: 60000 };
+const MINHA = meta.content, hora = v => parseInt(String(v).split('-')[0], 10) || 0, cfg = { cada: 120000, parado: 60000 };
 let nova = '', toque = Date.now(), conferindo = false, barra = null, tentou = '', digitado = null;
 try { tentou = sessionStorage.getItem('cotb-vt') || '' } catch (e) {}
 /* a atualização deixa um ?v= no endereço só para furar o cache; some depois de carregar */
@@ -30,7 +30,7 @@ function mostrar() {
 function avisar(voltou) { if (voltou && nova !== tentou && !ocupado()) { atualizar(); return } mostrar() }
 async function conferir(voltou) {
  if (conferindo || document.visibilityState !== 'visible') return; conferindo = true;
- try { const r = await fetch('versao.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && /^[a-f0-9]{6,40}$/.test(j.v || '') && j.v !== MINHA) { nova = j.v; avisar(voltou) } } } catch (e) {}
+ try { const r = await fetch('versao.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && /^\d{9,12}-[a-f0-9]{6,40}$/.test(j.v || '') && j.v !== MINHA && hora(j.v) > hora(MINHA)) { nova = j.v; avisar(voltou) } } } catch (e) {}
  conferindo = false;
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { toque = Date.now() }, { passive: true, capture: true }));
