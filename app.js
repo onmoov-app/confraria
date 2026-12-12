@@ -293,6 +293,7 @@ function renderAgora() {
  const f = myFam();
  if (f) {
   const { done, total } = ckProgress(f);
+  const ob = ckObrig(f); if (ob.total && ob.done < ob.total) cards.unshift(['flag', 'Levar roupa de cama, toalhas e travesseiros', `A casa não fornece. ${ob.done ? 'Faltam ' + (ob.total - ob.done) + ' de ' + ob.total + ' no checklist.' : 'Marque no checklist quando separar.'}`, () => go('check', 'familia')]);
   if (done < total) cards.push(['check', `Checklist: ${done} de ${total}`, `Faltam ${total - done} itens para conferir.`, () => go('check', 'familia')]);
   const v = S.viagem[f];
   if (!v) cards.push(['car', 'Monte sua viagem', 'Saída, paradas e chegada prevista da sua família.', () => go('roteiro', 'minha')]);
@@ -315,17 +316,22 @@ let ckCat = 'mala';
 const ckCats = f => D.CHECK.filter(c => c[0] !== 'bebe' || f === 'f1');
 function ckItems(f, cat) { const base = (D.CHECK.find(c => c[0] === cat) || [, , []])[2].map((t, i) => ({ k: cat + ':' + i, t })); const ex = Object.entries((S.check[f] || {}).extra || {}).filter(([, v]) => v && v.c === cat && v.t).map(([id, v]) => ({ k: 'x:' + id, t: v.t, x: 1 })); return base.concat(ex) }
 function ckProgress(f) { const dn = (S.check[f] || {}).done || {}; let done = 0, total = 0; ckCats(f).forEach(c => ckItems(f, c[0]).forEach(it => { total++; if (dn[it.k]) done++ })); return { done, total } }
+const ckObrig = f => { const dn = (S.check[f] || {}).done || {}, its = []; ckCats(f).forEach(c => ckItems(f, c[0]).forEach(it => { if ((D.CHECK_OBRIG || []).includes(it.k)) its.push({ ...it, ok: !!dn[it.k] }) })); return { its, done: its.filter(i => i.ok).length, total: its.length } };
 function ring(p, sz = 54) { const r = sz / 2 - 5, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 ${sz} ${sz}" style="width:${sz}px;height:${sz}px"><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * p} ${c}" opacity="${p > 0 ? 1 : 0}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>` }
 function renderCheck() {
  const f = myFam() || 'f1'; const dn = (S.check[f] || {}).done || {};
  $('#ckTitle').textContent = 'Família ' + famName(f).replace(/^Família\s+/i, '');
  const { done, total } = ckProgress(f); $('#ckPc').textContent = Math.round(done / Math.max(1, total) * 100) + '%'; $('#ckRing').innerHTML = ring(done / Math.max(1, total));
+ const ob = ckObrig(f), obOk = ob.total && ob.done === ob.total;
+ $('#ckObr').hidden = !ob.total; $('#ckObr').className = 'ckobr' + (obOk ? ' ok' : '');
+ $('#ckObr').innerHTML = ob.total ? `<div class="ckobh">${ic(obOk ? 'check' : 'flag')}<div><b>${obOk ? 'Obrigatórios conferidos' : 'Obrigatório levar'}</b><span>${esc(D.CASA_LEVAR || '')}</span></div><em>${ob.done}/${ob.total}</em></div>${ob.its.map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${it.ok ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${it.ok ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b.replace(/^obrigatório: /, ''))}</em>` : ''}</span></label>` }).join('')}` : '';
  const cats = ckCats(f); if (!cats.find(c => c[0] === ckCat)) ckCat = cats[0][0];
  $('#ckTabs').innerHTML = cats.map(c => { const its = ckItems(f, c[0]); const d = its.filter(i => dn[i.k]).length; return `<button data-c="${c[0]}" class="${c[0] === ckCat ? 'on' : ''} ${d === its.length ? 'done' : ''}">${esc(c[1])}<em>${d}/${its.length}</em></button>` }).join('');
  $('#ckList').innerHTML = ckItems(f, ckCat).map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${dn[it.k] ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${dn[it.k] ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</span>${it.x ? `<button class="del" data-rx="${esc(it.k.slice(2))}" aria-label="Tirar item">${ic('x')}</button>` : ''}</label>` }).join('');
 }
 $('#ckTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ckCat = b.dataset.c; renderCheck() } });
-$('#ckList').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const f = myFam(); if (!f) { e.target.checked = false; openWho(); return } patch('check', f, { done: { [k]: e.target.checked } }); const pr = ckProgress(f); if (e.target.checked && pr.total && pr.done >= pr.total) confetti(140, 'pronto') });
+const ckMarca = e => { const k = e.target.dataset.k; if (!k) return; const f = myFam(); if (!f) { e.target.checked = false; openWho(); return } patch('check', f, { done: { [k]: e.target.checked } }); const pr = ckProgress(f); if (e.target.checked && pr.total && pr.done >= pr.total) confetti(140, 'pronto') };
+$('#ckList').addEventListener('change', ckMarca); $('#ckObr').addEventListener('change', ckMarca);
 $('#ckList').addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; e.preventDefault(); const f = myFam(); patch('check', f, { extra: { [b.dataset.rx]: { c: '', t: '' } } }) });
 $('#ckAdd').addEventListener('submit', e => { e.preventDefault(); const t = $('#ckIn').value.trim().slice(0, 60); if (!t) return; const f = myFam(); if (!f) { openWho(); return } patch('check', f, { extra: { [uid('i')]: { c: ckCat, t } } }); $('#ckIn').value = '' });
 on('check', () => { renderCheck(); renderAgora() });
@@ -1077,6 +1083,7 @@ $('#cList').addEventListener('click', e => { const b = e.target.closest('[data-r
 $('#cClr').addEventListener('click', async () => { for (const x of list('compras').filter(c => c.ok)) await remove('compras', x.id) });
 $('#cCp').addEventListener('click', () => copy('*Mercado Coroados*\n' + list('compras').filter(x => !x.ok && x.txt).map(x => '• ' + x.txt).join('\n')));
 on('compras', () => { renderComp(); renderTiles() });
+function renderCasaTem() { const el = $('#casaTem'); if (!el || !D.CASA_TEM) return; el.innerHTML = `<div class="k">${ic('home')}A casa</div><h3>O que tem lá</h3><p class="casalv">${ic('flag')}<span>${esc(D.CASA_LEVAR || '')}</span></p>${D.CASA_TEM.map(g => `<p class="casag">${esc(g[0])}</p><ul class="ul">${g[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small muted" style="margin-top:10px">Conforme o anúncio do Airbnb.</p>` }
 function fillCasa() { const c = S.config.casa || {}; const a = document.activeElement; if (a && ['nWifi', 'nPass', 'nObs'].includes(a.id)) return; $('#nWifi').value = c.wifi || ''; $('#nPass').value = c.senha || ''; $('#nObs').value = c.obs || '' }
 $('#nSave').addEventListener('click', async () => { await save('config', 'casa', { wifi: $('#nWifi').value.slice(0, 80), senha: $('#nPass').value.slice(0, 80), obs: $('#nObs').value.slice(0, 400) }); $('#nMsg').textContent = 'Salvo' });
 const OUT = ['Louça lavada e guardada', 'Lixo para fora', 'Geladeira vazia', 'Ar-condicionado e luzes desligados', 'Janelas e portas fechadas', 'Chaves no lugar combinado', 'Carregadores e brinquedos recolhidos', 'Fotos dos cômodos na saída'];
@@ -1140,7 +1147,7 @@ function renderFamilia() {
  h += `<div class="card"><div class="k">${ic('coin')}Contas</div><div class="stat" style="margin-top:8px"><div><span>${sal > .004 ? 'A receber' : sal < -.004 ? 'A pagar' : 'Saldo: tudo certo'}</span><b>${brl(Math.abs(sal))}</b></div><div><span>Já pagou</span><b>${brl(pg)}</b></div><div><span>Parte da família</span><b>${brl(b.deve)}</b></div></div><div class="fpgb"><button class="btn ghost sm" data-go="contas" data-sub="resumo">Abrir as contas</button></div></div>`;
  /* checklist e itens da casa */
  const pr = ckProgress(f.id), pc = pr.total ? Math.round(pr.done / pr.total * 100) : 0, ci = (S.config.coletivo || {}).items || {}, leva = D.COLETIVO.filter((_, i) => ci[i] === f.id);
- h += `<div class="card"><div class="k">${ic('check')}Checklist</div><div class="fpgp"><div><i style="width:${Math.max(2, pc)}%"></i></div><span>${pr.done} de ${pr.total} itens separados</span></div><p class="small" style="margin:10px 0 0"><b>Leva para a casa:</b> ${leva.length ? esc(leva.join(', ')) + '.' : 'nenhum item escolhido ainda.'}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="check" data-sub="familia">Abrir o checklist</button>` : ''}<button class="btn ghost sm" data-go="check" data-sub="coletivo">Quem leva o quê</button></div></div>`;
+ h += `<div class="card"><div class="k">${ic('check')}Checklist</div><div class="fpgp"><div><i style="width:${Math.max(2, pc)}%"></i></div><span>${pr.done} de ${pr.total} itens separados</span></div>${(() => { const ob = ckObrig(f.id); return ob.total ? `<p class="small" style="margin:10px 0 0"><b${ob.done < ob.total ? ' style="color:var(--coral)"' : ''}>Obrigatórios: ${ob.done} de ${ob.total}.</b> Roupa de cama, toalhas e travesseiros: a casa não fornece.</p>` : '' })()}<p class="small" style="margin:10px 0 0"><b>Leva para a casa:</b> ${leva.length ? esc(leva.join(', ')) + '.' : 'nenhum item escolhido ainda.'}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="check" data-sub="familia">Abrir o checklist</button>` : ''}<button class="btn ghost sm" data-go="check" data-sub="coletivo">Quem leva o quê</button></div></div>`;
  /* escala */
  let nt = 0; const es = D.DAYS.map((d, a) => { const ts = D.ESCALA_TAREFAS.map((t, ti) => !escFora(a, ti) && escFam(a, ti) === f.id ? t[1] : '').filter(Boolean); nt += ts.length; return ts.length ? `<div class="${d.d === today ? 'hoje' : ''}"><b>${d.w} ${d.n}</b><span>${esc(ts.join(', '))}</span></div>` : '' }).join('');
  h += `<div class="card"><div class="k">${ic('flag')}Escala da casa</div><p class="small muted" style="margin:6px 0 0">${nt} ${nt === 1 ? 'tarefa' : 'tarefas'} nos seis dias.</p><div class="fpgl">${es || '<div><span>Nenhuma tarefa nesta escala.</span></div>'}</div><div class="fpgb"><button class="btn ghost sm" data-go="casa" data-sub="escalas">Ver a escala</button></div></div>`;
@@ -1152,7 +1159,8 @@ function renderFamilia() {
 $('#famSel').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; famVer = b.dataset.fam; renderFamilia() });
 document.addEventListener('click', e => { const b = e.target.closest('[data-abrefam]'); if (b) { e.preventDefault(); abrirFamilia(b.dataset.abrefam) } });
 ['config', 'viagem', 'check', 'despesas', 'acertos'].forEach(c => on(c, () => { if (curView === 'familia') renderFamilia() }));
-function renderAll() { renderFamilia(); renderMenu(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
+addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] === 'familia') renderFamilia() });
+function renderAll() { renderCasaTem(); renderFamilia(); renderMenu(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });

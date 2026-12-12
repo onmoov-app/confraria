@@ -695,6 +695,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="pane" data-p="familia">
    <div class="card" id="ckCard">
     <div class="ckhead"><div><h3 id="ckTitle">Família</h3><p class="small muted" style="margin-top:2px">Sincroniza entre os celulares da mesma família.</p></div><div style="display:flex;gap:10px;align-items:center"><span class="pc" id="ckPc">0%</span><span id="ckRing"></span></div></div>
+    <div class="ckobr" id="ckObr"></div>
     <div class="cktabs" id="ckTabs"></div>
     <div id="ckList"></div>
     <form class="add" id="ckAdd"><input class="inp" id="ckIn" maxlength="60" placeholder="Adicionar item nesta lista" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form>
@@ -736,8 +737,9 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button><button data-t="chuva">Dia de chuva</button></div>
   <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">É só uma sugestão de partida, para dividir o trabalho por igual. Toque em qualquer tarefa para passar para outra família. A troca vale para todos na hora.</p><div class="esc" id="esc"></div><div class="escsoma" id="escSoma" aria-label="Tarefas por família"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="escSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear de novo</button><button class="btn ghost" id="escReset">Voltar à sugestão</button></div></div></div>
   <div class="pane" data-p="regras" hidden><div class="cols">
-   <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos, piscina, ar e Wi-Fi, a 50 m da praia.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
-   <div class="card"><div class="k"><svg class="ic"><use href="#i-key"/></svg>Quartos</div><h3>Quem dorme onde</h3><p class="small muted" style="margin:2px 0 10px">Sugestão de partida: uma família por quarto. Toque numa pessoa para mudar de quarto e no nome do quarto para descrever as camas.</p><div id="quartos"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="qSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear entre as famílias</button><button class="btn ghost" id="qReset">Voltar à sugestão</button></div></div>
+   <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos (duas suítes), piscina, ar e Wi-Fi, a 50 m da praia. Casa térrea, sem escadas.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
+   <div class="card" id="casaTem"></div>
+   <div class="card"><div class="k"><svg class="ic"><use href="#i-key"/></svg>Quartos</div><h3>Quem dorme onde</h3><p class="small muted" style="margin:2px 0 10px">Sugestão de partida: uma família por quarto; a casa tem duas suítes. Toque numa pessoa para mudar de quarto e no nome do quarto para descrever as camas.</p><div id="quartos"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="qSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear entre as famílias</button><button class="btn ghost" id="qReset">Voltar à sugestão</button></div></div>
    <div class="card"><div class="k"><svg class="ic"><use href="#i-wifi"/></svg>Anotações da casa</div><label class="lb" for="nWifi">Rede Wi-Fi</label><input class="inp" id="nWifi" placeholder="preencher na chegada"><label class="lb" for="nPass">Senha do Wi-Fi</label><input class="inp" id="nPass" placeholder="preencher na chegada"><label class="lb" for="nObs">Recados (chave, portão, lixo, gás)</label><textarea class="inp" id="nObs" rows="3"></textarea><div class="row" style="margin-top:0"><button class="btn" id="nSave">Salvar</button><span class="small muted" id="nMsg"></span></div></div>
    <div class="card"><h3>Regras do anúncio</h3><ul class="ul"><li>Check-in a partir das 15h de sex 18; checkout até 12h de qua 23.</li><li>Até 15 hóspedes para pernoite.</li><li>Animais de estimação permitidos e permitido fumar.</li><li>Câmeras de segurança na parte externa.</li><li>Detector de fumaça e de monóxido não informados pelo anfitrião.</li><li>Fale com o anfitrião pelo app do Airbnb.</li></ul></div>
    <div class="card"><h3>Checklist de saída</h3><div id="outCk" style="margin-top:6px"></div></div>
@@ -1220,11 +1222,21 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .ero{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.ero>span{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .ero.fora .inp{text-decoration:line-through;opacity:.55}
 .ert{display:grid;gap:1px;white-space:normal!important;font-size:14px!important;color:var(--ink)!important}.ert small{font-size:12px;color:var(--mute);font-weight:600}
+
+/* ---------- obrigatórios do checklist e o que a casa tem ---------- */
+.ckobr{margin:12px 0 4px;padding:12px 14px 4px;border-radius:18px;border:1.5px solid rgba(238,90,58,.45);background:rgba(238,90,58,.07)}.ckobr[hidden]{display:none}
+.ckobr.ok{border-color:rgba(47,154,98,.45);background:rgba(47,154,98,.08)}
+.ckobh{display:flex;gap:10px;align-items:flex-start;padding-bottom:8px}.ckobh>.ic{flex:none;width:20px;height:20px;margin-top:2px;color:var(--coral)}.ckobr.ok .ckobh>.ic{color:#2f9a62}
+.ckobh div{flex:1;min-width:0;display:grid;gap:2px}.ckobh b{font-family:var(--disp);font-size:16.5px}.ckobh span{font-size:13.5px;line-height:1.35;color:var(--mute)}
+.ckobh em{font-style:normal;font:800 14px var(--disp);color:var(--coral);white-space:nowrap}.ckobr.ok .ckobh em{color:#2f9a62}
+.ckobr .it:first-of-type{border-top:1px solid rgba(238,90,58,.25)}.ckobr .it{border-color:rgba(238,90,58,.18)}
+.casalv{display:flex;gap:8px;align-items:flex-start;margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(238,90,58,.08);font-size:14px;line-height:1.35;font-weight:700}.casalv .ic{flex:none;width:18px;height:18px;color:var(--coral);margin-top:1px}
+.casag{margin:12px 0 2px;font-size:12.5px;font-weight:800;color:var(--deep);text-transform:uppercase;letter-spacing:.04em}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=ea77d6b9"></script>
-<script src="app.js?v=ca5baf58"></script>
-<script src="boot.js?v=cda54f81"></script>
+<script src="guia.js?v=8c3387f6"></script>
+<script src="app.js?v=489a2860"></script>
+<script src="boot.js?v=6b48a85e"></script>
 </body>
 </html>
