@@ -217,6 +217,7 @@ function renderAgora() {
   if (!v) cards.push(['car', 'Monte sua viagem', 'Saída, paradas e chegada prevista da sua família.', () => go('roteiro', 'minha')]);
   else { const r = tripCalc(v, false); cards.push(['car', `Saída ${dmy(r.start)} ${hm(r.start)}`, `Chegada prevista ${hm(r.end)} em Coroados.`, () => go('roteiro', 'minha')]) }
  }
+ if (ME && votoAberto() && votoMeus() < D.VOTO.length) cards.unshift(['fork', 'Vote no cardápio até quarta, 16/12', `Você votou em ${votoMeus()} de ${D.VOTO.length} refeições.`, () => go('comida', 'cardapio')]);
  const ga = S.amigo.adultos;
  if (!ga) cards.push(['gift', 'Sortear o amigo secreto', 'Sorteiem antes da viagem para comprar com calma.', () => go('amigo', 'sorteio')]);
  else if (ME && pairsOf('adultos')[ME] && !(ga.vistos || {})[ME]) cards.push(['gift', 'Descubra quem você tirou', 'O sorteio já foi feito.', () => go('amigo', 'sorteio')]);
@@ -516,11 +517,12 @@ function placeCard(p) {
  ${qs.length ? `<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span class="likes">${qs.slice(0, 6).map(q => av(q.who)).join('')}</span><span class="small muted">${qs.length} ${qs.length > 1 ? 'querem ir' : 'quer ir'}</span></div>` : ''}</div>
  <div class="ft"><a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Rota</a><button class="btn ghost" data-q="${p.id}" aria-pressed="${!!mine}" style="${mine ? 'color:var(--coral);border-color:var(--coral)' : ''}">${ic('heart')}${mine ? 'Quero!' : 'Quero ir'}</button><button class="btn ghost" data-a="${p.id}">${ic('star')}Avaliar</button><a class="btn ghost" href="${googleUrl(p)}" target="_blank" rel="noopener">Google</a></div></article>`;
 }
+const KIDS_TAGS = ['espaço kids', 'parquinho', 'boliche', 'parque aquático'];
 function xFiltered() {
  const q = $('#xq').value.trim().toLowerCase(); const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); const nq = norm(q);
  return D.PLACES.filter(p => p.c !== 'casa').filter(p => xCat === 'todos' || p.c === xCat || (xCat === 'kids' && (p.tags || []).includes('crianças')))
   .filter(p => !nq || norm(p.n + ' ' + p.d + ' ' + (p.area || '') + ' ' + D.CATS[p.c][0] + ' ' + (p.tags || []).join(' ')).includes(nq))
-  .filter(p => !xF.has('aberto') || isOpen(p) === true).filter(p => !xF.has('quero') || queroOf(p.id).length).filter(p => !xF.has('perto') || km(D.HOUSE, p) <= 3)
+  .filter(p => !xF.has('aberto') || isOpen(p) === true).filter(p => !xF.has('quero') || queroOf(p.id).length).filter(p => !xF.has('perto') || km(D.HOUSE, p) <= 3).filter(p => !xF.has('kids') || (p.tags || []).some(t => KIDS_TAGS.includes(t))).filter(p => !xF.has('chuva') || (p.tags || []).includes('chuva'))
   .map(p => ({ p, d: p.far ? 999 : km(D.HOUSE, p), s: queroOf(p.id).length * 2 + avalOf(p.id).length })).sort((a, b) => xF.has('quero') ? b.s - a.s : a.d - b.d).map(x => x.p);
 }
 function renderX() {
@@ -671,7 +673,7 @@ function openExpense(ex) {
 $('#cpRes').addEventListener('click', () => { const fs = turma().familias, { B, total } = calc(), tr = transfers(B, fs); const ml = { pessoa: 'por pessoa (criança conta ½)', adulto: 'por adulto', familia: 'por família' }[turma().modo]; copy(`*Coroados 2026: acerto da Confraria*\nTotal: ${brl(total)} (${list('despesas').length} lançamentos) · divisão ${ml}\n\n` + fs.map(f => `${f.nome}: pagou ${brl(B[f.id].pago)}, parte ${brl(B[f.id].deve)}`).join('\n') + '\n\n*Pix para acertar:*\n' + (tr.length ? tr.map(t => `${famName(t[0])} → ${famName(t[1])}: ${brl(t[2])}${(famById(t[1]) || {}).pix ? ' (Pix: ' + famById(t[1]).pix + ')' : ''}`).join('\n') : 'Ninguém deve nada.')) });
 $('#cpCsv').addEventListener('click', () => { const fs = turma().familias; const rows = [['Data', 'Descrição', 'Categoria', 'Valor', 'Pagou', ...fs.map(f => 'Parte ' + f.nome)]]; list('despesas').sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(e => { const sh = shares(e, fs); rows.push([e.data || '', e.desc, catOf(e.cat)[1], String(e.valor).replace('.', ','), famName(e.pagou), ...fs.map(f => (sh[f.id] || 0).toFixed(2).replace('.', ','))]) }); copy(rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n')) });
 on('despesas', () => { renderContas(); renderAgora() }); on('acertos', renderContas);
-on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMe(); fillCasa() });
+on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderAgora(); renderMe(); fillCasa() });
 
 /* ---------- confete ---------- */
 function confetti(n = 140, s) { window.som && window.som(s || (n > 100 ? 'festa' : 'boa')); if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
@@ -758,14 +760,79 @@ on('amigo', () => { renderAm(); renderPistas(); renderPalp(); renderRv(); render
 document.addEventListener('click', e => { if (e.target.closest('[data-who]')) openWho() });
 
 /* ---------- casa ---------- */
+const escFora = (d, t) => ((D.ESCALA_FORA || {})[d] || []).includes(D.ESCALA_TAREFAS[t][0]);
+const escCels = () => { const L = []; D.DAYS.forEach((_, d) => D.ESCALA_TAREFAS.forEach((_, t) => { if (!escFora(d, t)) L.push([d, t]) })); return L };
+function escFam(d, t) { const fs = turma().familias, ov = (S.config.escalas || {}).m || {}, v = ov[d + '_' + t]; return v && famById(v) ? v : fs[(d + t) % fs.length].id }
+const famCor = f => AVC[Math.max(0, turma().familias.findIndex(x => x.id === f)) % AVC.length], famCurto = f => ((famById(f) || {}).nome || '').split(' e ')[0];
 function renderEsc() {
- const fs = turma().familias; const ov = (S.config.escalas || {}).m || {}; const today = spDay(); const di = D.DAYS.findIndex(d => d.d === today);
- const famAt = (d, t) => ov[d + '_' + t] || fs[(d + t) % fs.length].id;
- $('#esc').innerHTML = `<table><thead><tr><th>Dia</th>${D.ESCALA_TAREFAS.map(t => `<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>${D.DAYS.map((d, di2) => `<tr class="${d.d === today ? 'today' : ''}"><td>${d.w} ${d.n}</td>${D.ESCALA_TAREFAS.map((t, ti) => { const f = famAt(di2, ti); return `<td><button data-d="${di2}" data-t="${ti}" style="background:${AVC[fs.findIndex(x => x.id === f) % AVC.length]}">${esc((famById(f) || {}).nome || '').split(' e ')[0]}</button></td>` }).join('')}</tr>`).join('')}</tbody></table>`;
- const di3 = di < 0 ? 0 : di; $('#escHoje').innerHTML = `${di < 0 ? 'No primeiro dia' : 'Hoje'}: café com <em>${esc(famName(famAt(di3, 0)))}</em>`;
+ const fs = turma().familias, today = spDay(), di = D.DAYS.findIndex(d => d.d === today), cnt = {};
+ $('#esc').innerHTML = D.DAYS.map((d, a) => { const nota = (D.ESCALA_NOTA || {})[a]; return `<div class="escd ${d.d === today ? 'today' : ''}"><div class="eh"><b>${d.w} ${d.n}</b>${nota ? `<span>${esc(nota)}</span>` : ''}</div><div class="et">${D.ESCALA_TAREFAS.map((t, ti) => { if (escFora(a, ti)) return ''; const f = escFam(a, ti); cnt[f] = (cnt[f] || 0) + 1; return `<button data-d="${a}" data-t="${ti}" aria-label="${esc(t[1])}, ${d.w} ${d.n}: ${esc(famName(f))}. Tocar para trocar"><span>${esc(t[1])}</span><b style="background:${famCor(f)}">${esc(famCurto(f))}</b></button>` }).join('')}</div></div>` }).join('');
+ $('#escSoma').innerHTML = fs.map(f => `<span><i style="background:${famCor(f.id)}"></i>${esc(famCurto(f.id))}: ${cnt[f.id] || 0}</span>`).join('');
+ const d0 = di < 0 ? 0 : di, t0 = D.ESCALA_TAREFAS.findIndex((_, t) => !escFora(d0, t));
+ $('#escHoje').innerHTML = t0 < 0 ? 'Escalas da casa' : `${di < 0 ? 'No primeiro dia' : 'Hoje'}: ${esc(D.ESCALA_TAREFAS[t0][1].toLowerCase())} com <em>${esc(famName(escFam(d0, t0)))}</em>`;
 }
-$('#esc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const fs = turma().familias; const ov = (S.config.escalas || {}).m || {}; const k = b.dataset.d + '_' + b.dataset.t; const cur = ov[k] || fs[(+b.dataset.d + +b.dataset.t) % fs.length].id; const nx = fs[(fs.findIndex(f => f.id === cur) + 1) % fs.length].id; patch('config', 'escalas', { m: { [k]: nx } }) });
-$('#menu').innerHTML = D.MENU.map(([d, ms]) => `<div class="card"><h3>${d}</h3>${ms.map(m => `<div class="meal"><b>${m[0]}</b><span>${esc(m[1])}</span></div>`).join('')}</div>`).join('');
+$('#esc').addEventListener('click', e => {
+ const b = e.target.closest('button[data-d]'); if (!b) return; const d = +b.dataset.d, t = +b.dataset.t, cur = escFam(d, t), day = D.DAYS[d];
+ openSheet(`<p class="k">${ic('users')}${esc(day.w)} ${day.n}</p><h3>${esc(D.ESCALA_TAREFAS[t][1])}</h3><p class="muted small" style="margin:4px 0 12px">Quem fica com esta tarefa? A troca vale para todos.</p><div class="escpick">${turma().familias.map(f => `<button data-f="${esc(f.id)}" class="${f.id === cur ? 'on' : ''}"><i style="background:${famCor(f.id)}"></i>${esc(f.nome)}</button>`).join('')}</div>`, el => el.querySelector('.escpick').addEventListener('click', ev => { const x = ev.target.closest('button'); if (!x) return; closeSheet(); if (x.dataset.f === cur) return; patch('config', 'escalas', { m: { [d + '_' + t]: x.dataset.f } }); window.som && window.som('tic'); toast('Escala trocada', () => patch('config', 'escalas', { m: { [d + '_' + t]: cur } })) }));
+});
+function escTudo(novo, msg) { const ov = (S.config.escalas || {}).m || {}, antes = {}; escCels().forEach(([d, t]) => antes[d + '_' + t] = ov[d + '_' + t] || ''); patch('config', 'escalas', { m: novo }); toast(msg, () => patch('config', 'escalas', { m: antes })) }
+$('#escSort').addEventListener('click', () => {
+ const fs = turma().familias.map(f => f.id), C = escCels(); let m = {};
+ for (let n = 0; n < 300; n++) { const saco = C.map((_, i) => fs[i % fs.length]); for (let i = saco.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[saco[i], saco[j]] = [saco[j], saco[i]] } m = {}; const dia = {}; let ok = true; C.forEach(([d, t], i) => { m[d + '_' + t] = saco[i]; const k = d + saco[i]; dia[k] = (dia[k] || 0) + 1; if (dia[k] > 2) ok = false }); if (ok) break }
+ escTudo(m, 'Escala sorteada: mesma quantidade para cada família');
+});
+$('#escReset').addEventListener('click', () => { const m = {}; escCels().forEach(([d, t]) => m[d + '_' + t] = ''); escTudo(m, 'Escala voltou à sugestão') });
+
+/* ---------- cardápio: votação até 16/12, com a parcial virando a prévia ---------- */
+function votoAberto() { return Date.now() < Date.parse(D.VOTO_FIM) }
+const votoOpen = new Set();
+function votoDe(k) {
+ const cv = S.config.cardapio || {}, base = (D.VOTO.find(x => x[0] === k) || [, , , []])[3].map((t, i) => ({ id: 'o' + i, t }));
+ const sug = Object.entries(cv.s || {}).filter(([, v]) => v && v.k === k && v.t).map(([id, v]) => ({ id: 's_' + id, t: v.t, por: v.por || '' }));
+ const ops = base.concat(sug), quem = {}; ops.forEach(o => quem[o.id] = []);
+ Object.entries(cv.v || {}).forEach(([p, m]) => { const o = m && m[k]; if (o && quem[o]) quem[o].push(p) });
+ let lider = ops[0], tot = 0; ops.forEach(o => { tot += quem[o.id].length; if (quem[o.id].length > quem[lider.id].length) lider = o });
+ return { ops, quem, lider, tot, meu: ME ? ((cv.v || {})[slug(ME)] || {})[k] || '' : '' };
+}
+function votoMeus() { return ME ? D.VOTO.filter(x => votoDe(x[0]).meu).length : 0 }
+function renderMenu() {
+ const aberto = votoAberto(), nomes = {}; D.PEOPLE.forEach(p => nomes[slug(p.n)] = p.n);
+ const votaram = Object.entries((S.config.cardapio || {}).v || {}).filter(([, m]) => m && Object.values(m).some(Boolean)).length;
+ $('#votoTopo').innerHTML = aberto ? `<div class="k">${ic('fork')}Votação do cardápio</div><h3>Aberta até quarta, 16/12</h3><p class="small muted" style="margin:4px 0 10px">Cada pessoa tem um voto por refeição e pode trocar quando quiser. O que está na frente já aparece como prévia. Toque numa refeição para votar ou sugerir outra opção.</p><div class="vtnum"><span><b>${ME ? votoMeus() : 0} de ${D.VOTO.length}</b>${ME ? 'refeições com seu voto' : 'escolha quem é você para votar'}</span><span><b>${votaram} de ${D.PEOPLE.length}</b>pessoas já votaram</span></div>` : `<div class="k">${ic('fork')}Cardápio da turma</div><h3>Votação encerrada em 16/12</h3><p class="small muted" style="margin:4px 0 0">Este é o cardápio escolhido. ${votaram} de ${D.PEOPLE.length} pessoas votaram.</p>`;
+ const dias = []; D.MENU.forEach(([d, ms]) => dias.push([d, ms.filter(m => !D.VOTO.some(v => v[1] === d && (v[2] === m[0] || (v[2] === 'Ceia' && m[0] === 'Jantar'))))]));
+ $('#menu').innerHTML = dias.map(([d, fixos]) => `<div class="card"><h3>${d}</h3>${fixos.map(m => `<div class="meal"><b>${m[0]}</b><span>${esc(m[1])}</span></div>`).join('')}${D.VOTO.filter(v => v[1] === d).map(v => { const r = votoDe(v[0]), mx = Math.max(1, ...r.ops.map(o => r.quem[o.id].length));
+  return `<details class="vt" data-k="${v[0]}" ${votoOpen.has(v[0]) ? 'open' : ''}><summary><b>${v[2]}</b><span>${esc(r.lider.t)}</span><em class="${r.meu ? 'ok' : ''}">${r.tot ? r.tot + (r.tot > 1 ? ' votos' : ' voto') : aberto ? 'votar' : 'sem votos'}</em></summary><div class="vto">${r.ops.map(o => { const n = r.quem[o.id].length; return `<button data-o="${esc(o.id)}" class="${r.meu === o.id ? 'on' : ''}" ${aberto ? '' : 'disabled'} aria-pressed="${r.meu === o.id}"><i style="width:${n ? Math.max(8, n / mx * 100) : 0}%"></i><span>${esc(o.t)}${o.por ? `<small>sugestão de ${esc(o.por.split(' ')[0])}</small>` : ''}</span><span class="likes">${r.quem[o.id].slice(0, 5).map(p => nomes[p] ? av(nomes[p]) : '').join('')}</span><b>${n}</b></button>` }).join('')}${aberto ? `<form class="vts"><input class="inp" maxlength="60" placeholder="Sugerir outra opção" aria-label="Sugerir outra opção para ${v[2]} de ${d}"><button class="btn ghost" aria-label="Enviar sugestão">${ic('plus')}</button></form>` : ''}</div></details>` }).join('')}</div>`).join('');
+}
+$('#menu').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details.vt'); if (d) d.open ? votoOpen.add(d.dataset.k) : votoOpen.delete(d.dataset.k) }, true);
+$('#menu').addEventListener('click', e => {
+ const b = e.target.closest('.vto > button'); if (!b || !votoAberto()) return; if (!ME) { openWho(); return }
+ const k = b.closest('details').dataset.k, r = votoDe(k), o = r.meu === b.dataset.o ? '' : b.dataset.o;
+ patch('config', 'cardapio', { v: { [slug(ME)]: { [k]: o } } }); window.som && window.som(o ? 'tic' : 'tac');
+});
+$('#menu').addEventListener('submit', e => {
+ e.preventDefault(); const f = e.target.closest('.vts'); if (!f || !votoAberto()) return; if (!ME) { openWho(); return }
+ const t = f.querySelector('input').value.trim().slice(0, 60); if (!t) return; const k = f.closest('details').dataset.k, r = votoDe(k);
+ if (r.ops.some(o => o.t.toLowerCase() === t.toLowerCase())) { toast('Essa opção já está na lista'); return }
+ if (r.ops.length >= 8) { toast('Já são 8 opções nesta refeição'); return }
+ const id = uid('s'); patch('config', 'cardapio', { s: { [id]: { k, t, por: ME, ts: Date.now() } }, v: { [slug(ME)]: { [k]: 's_' + id } } }); window.som && window.som('tic'); toast('Sugestão incluída, com o seu voto');
+});
+renderMenu();
+
+/* ---------- dia de chuva ---------- */
+function renderChuva() {
+ const sai = D.PLACES.filter(p => (p.tags || []).includes('chuva'));
+ $('#chuva').innerHTML = `<div class="card chv"><div class="k">${ic('w-chuva')}Plano anti-tédio</div><h3>Choveu? A casa vira parque</h3><p class="small muted" style="margin:4px 0 12px">Ideias testadas para sete crianças de 1 a 15 anos presas em casa. Sem saber por onde começar, sorteie uma.</p><div class="chvr" id="chvR" hidden></div><div class="row"><button class="btn" id="chvGo">${ic('dice')}Sortear uma brincadeira</button></div></div>`
+  + D.CHUVA.map(([h, sub, l]) => `<div class="card"><h3>${esc(h)}</h3><p class="small muted" style="margin:2px 0 6px">${esc(sub)}</p><ul class="ul">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')
+  + `<div class="card"><h3>Um dia de chuva, do começo ao fim</h3>${D.CHUVA_DIA.map(m => `<div class="meal"><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('')}</div>`
+  + `<div class="card"><h3>Saídas cobertas</h3><p class="small muted" style="margin:2px 0 6px">Para quando a casa ficar pequena.</p>${sai.map(p => `<div class="meal"><b>${esc(p.area || '')}</b><span>${esc(p.n)}</span></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn ghost" id="chvX">${ic('compass')}Ver no Explorar</button></div></div>`
+  + `<div class="card"><h3>Combinados</h3><ul class="ul">${D.CHUVA_REGRAS.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row" style="margin-top:10px"><button class="btn ghost" id="chvK">${ic('check')}Kit de chuva no checklist</button></div></div>`;
+}
+renderChuva();
+$('#chuva').addEventListener('click', e => {
+ if (e.target.closest('#chvGo')) { const g = D.CHUVA[Math.floor(Math.random() * D.CHUVA.length)], t = g[2][Math.floor(Math.random() * g[2].length)], r = $('#chvR'); r.hidden = false; r.innerHTML = `<span>${esc(g[0])}</span><b>${esc(t)}</b>`; r.classList.remove('in'); void r.offsetWidth; r.classList.add('in'); confetti(40, 'boa'); return }
+ if (e.target.closest('#chvX')) { xF.add('chuva'); xCat = 'todos'; go('explorar'); renderX(); return }
+ if (e.target.closest('#chvK')) { ckCat = 'jogos'; go('check', 'familia'); renderCheck() }
+});
 let churrasList = [];
 const CH_F = [0, .7, 1, 1.3], CH_BEER = [0, 2, 4, 7], CH_C = ['não come', 'pouco', 'normal', 'muito'], CH_B = ['não bebe', 'pouco', 'normal', 'muito'];
 const chDef = p => ({ c: p.k === 'b' || /^[1-3] ano/.test(p.age || '') ? 1 : 2, b: p.k === 'a' ? 2 : 0 });

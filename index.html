@@ -629,6 +629,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    <div class="card" id="wxNow"></div>
    <p class="small muted" id="wxTrend" hidden style="margin:0">Dias a mais de uma semana ainda são tendência e costumam mudar. Vale olhar de novo perto da viagem.</p>
    <div class="wxdays" id="wxDays"></div>
+   <button class="btn ghost" data-go="casa" data-sub="chuva" style="justify-self:start"><svg class="ic"><use href="#i-w-chuva"/></svg>Plano para dia de chuva</button>
    <div class="cols">
     <div class="card"><div class="k"><svg class="ic"><use href="#i-sunset"/></svg>Sol e lua</div><div class="stat" id="sunBox"></div><p class="muted small" id="moonTxt" style="margin-top:10px"></p></div>
     <div class="card"><div class="k"><svg class="ic"><use href="#i-wave"/></svg>Mar e praia</div><div class="stat"><div><span>Água do mar</span><b id="seaT">≈ 23°</b></div><div><span id="seaWl">Melhor horário</span><b id="seaW">até 10h30</b></div></div><p class="small" style="margin-top:10px"><span class="flag2" style="background:#d33"></span>perigo · <span class="flag2" style="background:#f2c200"></span>atenção · <span class="flag2" style="background:#2a9d55"></span>tranquilo</p><p class="muted small" style="margin-top:6px">A Barra do Saí é melhor na maré baixa.</p><div class="row"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=t%C3%A1bua+de+mar%C3%A9s+Guaratuba">Tábua de marés</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=previs%C3%A3o+do+tempo+Guaratuba+PR">Previsão ao vivo</a></div></div>
@@ -643,7 +644,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <label class="xsearch"><svg class="ic"><use href="#i-search"/></svg><input id="xq" type="search" placeholder="Buscar pizza, ostra, padaria…" aria-label="Buscar lugar"></label>
   <div class="chips" id="xcats" style="padding-top:10px"></div>
   <button class="roleta" id="roleta"><svg class="ic"><use href="#i-dice"/></svg><span><b>Onde comer agora?</b><span class="small" id="roletaTxt">Sorteia um lugar aberto agora, perto de casa.</span></span></button>
-  <div class="xtools"><div class="chips"><button class="chip" data-f="aberto"><svg class="ic" style="width:16px;height:16px"><use href="#i-clock"/></svg>Aberto agora</button><button class="chip" data-f="quero"><svg class="ic" style="width:16px;height:16px"><use href="#i-heart"/></svg>A turma quer</button><button class="chip" data-f="perto">Até 3 km</button></div><div class="seg" id="xview" style="flex:none"><button data-v="lista">Lista</button><button data-v="mapa">Mapa</button></div></div>
+  <div class="xtools"><div class="chips"><button class="chip" data-f="aberto"><svg class="ic" style="width:16px;height:16px"><use href="#i-clock"/></svg>Aberto agora</button><button class="chip" data-f="quero"><svg class="ic" style="width:16px;height:16px"><use href="#i-heart"/></svg>A turma quer</button><button class="chip" data-f="perto">Até 3 km</button><button class="chip" data-f="kids">Espaço kids</button><button class="chip" data-f="chuva">Dia de chuva</button></div><div class="seg" id="xview" style="flex:none"><button data-v="lista">Lista</button><button data-v="mapa">Mapa</button></div></div>
   <div id="xmap" hidden><div class="mapbox"><svg id="map" viewBox="0 0 360 620" role="img" aria-label="Mapa ilustrado de Guaratuba"></svg></div><div id="sheetMap" style="margin-top:12px"></div></div>
   <div class="grid" id="xlist"></div>
   <div class="card" style="margin-top:14px"><div class="k"><svg class="ic"><use href="#i-star"/></svg>Você sabia?</div><p class="fact" id="fact"></p><button class="btn ghost sm" id="factN" style="margin-top:8px">Outra curiosidade</button></div>
@@ -725,9 +726,9 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 
 <section class="view" id="v-casa" hidden>
  <div class="wrap">
-  <div class="ph"><h2>Casa</h2><p>As escalas, o endereço, o Wi-Fi, as regras e as dicas de praia.</p></div>
-  <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button></div>
-  <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">Toque num nome para trocar a família daquele dia.</p><div class="esc" id="esc"></div></div></div>
+  <div class="ph"><h2>Casa</h2><p>As escalas, o endereço, o Wi-Fi, as regras, as dicas de praia e o plano para dia de chuva.</p></div>
+  <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button><button data-t="chuva">Dia de chuva</button></div>
+  <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">É só uma sugestão de partida, para dividir o trabalho por igual. Toque em qualquer tarefa para passar para outra família. A troca vale para todos na hora.</p><div class="esc" id="esc"></div><div class="escsoma" id="escSoma" aria-label="Tarefas por família"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="escSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear de novo</button><button class="btn ghost" id="escReset">Voltar à sugestão</button></div></div></div>
   <div class="pane" data-p="regras" hidden><div class="cols">
    <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos, piscina, ar e Wi-Fi, a 50 m da praia.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
    <div class="card"><div class="k"><svg class="ic"><use href="#i-wifi"/></svg>Anotações da casa</div><label class="lb" for="nWifi">Rede Wi-Fi</label><input class="inp" id="nWifi" placeholder="preencher na chegada"><label class="lb" for="nPass">Senha do Wi-Fi</label><input class="inp" id="nPass" placeholder="preencher na chegada"><label class="lb" for="nObs">Recados (chave, portão, lixo, gás)</label><textarea class="inp" id="nObs" rows="3"></textarea><div class="row" style="margin-top:0"><button class="btn" id="nSave">Salvar</button><span class="small muted" id="nMsg"></span></div></div>
@@ -735,14 +736,15 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    <div class="card"><h3>Checklist de saída</h3><div id="outCk" style="margin-top:6px"></div></div>
   </div></div>
   <div class="pane" data-p="dicas" hidden><div class="cols" id="tips"></div></div>
+  <div class="pane" data-p="chuva" hidden><div class="cols" id="chuva"></div></div>
  </div>
 </section>
 
 <section class="view" id="v-comida" hidden>
  <div class="wrap">
-  <div class="ph"><h2>Comida</h2><p>O cardápio de cada dia, a conta do churrasco e a lista do mercado.</p></div>
+  <div class="ph"><h2>Comida</h2><p>A votação do cardápio, a conta do churrasco e a lista do mercado.</p></div>
   <div class="subtabs" id="cmTabs"><button data-t="cardapio">Cardápio</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button></div>
-  <div class="pane" data-p="cardapio"><div class="grid" id="menu"></div></div>
+  <div class="pane" data-p="cardapio"><div class="card" id="votoTopo" style="margin-bottom:14px"></div><div class="grid" id="menu"></div></div>
   <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
   <div class="pane" data-p="compras" hidden><div class="card"><h3>Lista do mercado</h3><p class="small muted" style="margin:4px 0 12px">Quem for ao mercado marca o que já pegou.</p><form class="add" id="fc" style="margin-top:0"><input class="inp" id="cIn" maxlength="60" placeholder="Adicionar item" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form><div class="sug" id="sug"></div><div id="cList"></div><div class="row"><button class="btn ghost" id="cClr">Limpar marcados</button><button class="btn ghost" id="cCp"><svg class="ic"><use href="#i-copy"/></svg>Copiar lista</button></div></div></div>
  </div>
@@ -1009,10 +1011,47 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .side .mais summary:focus-visible,.side .sosl:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .side .brand{padding:14px 14px 6px}.side .brand b{font-size:15.5px;white-space:nowrap}.side .brand span{white-space:nowrap}
 .side nav a{min-height:40px}.side h5{margin:13px 12px 5px}
+
+/* ---------- escala por dia ---------- */
+.esc{overflow:visible}
+.escd{padding:10px 0;border-top:1.5px solid var(--line)}.escd:first-child{border-top:0;padding-top:2px}
+.escd .eh{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.escd .eh b{font:800 15px var(--disp)}.escd .eh span{font-size:12.5px;color:var(--mute)}
+.escd.today .eh b{color:var(--coral)}
+.escd .et{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.escd .et button{display:grid;gap:4px;justify-items:start;text-align:left;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;min-height:58px;color:var(--ink)}
+.escd .et button span{font-size:12px;font-weight:700;color:var(--mute)}
+.escd .et button b{padding:3px 10px;border-radius:99px;color:#fff;font:800 13px var(--font)}
+.escsoma{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:700;color:var(--mute)}
+.escsoma i,.escpick i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.escpick{display:grid;gap:8px}.escpick button{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font:700 15px var(--font);color:var(--ink);cursor:pointer}
+.escpick button.on{border-color:var(--deep);background:var(--tint)}
+/* ---------- votação do cardápio ---------- */
+.vtnum{display:flex;gap:10px;flex-wrap:wrap}.vtnum span{flex:1 1 130px;padding:8px 12px;border-radius:14px;background:var(--bg);font-size:12.5px;color:var(--mute);display:grid}.vtnum b{font:800 17px var(--disp);color:var(--ink)}
+.vt{border-top:1px solid var(--line)}.card>h3+.vt{border-top:0}
+.vt summary{list-style:none;display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;cursor:pointer;font-size:14.5px}
+.vt summary::-webkit-details-marker{display:none}
+.vt summary b{font-weight:800;color:var(--deep);font-size:13.5px}
+.vt summary em{font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.vt summary em.ok{background:var(--tint);color:var(--deep2)}
+.vt[open] summary span{font-weight:700}
+.vto{display:grid;gap:8px;padding:2px 0 14px}
+.vto>button{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font:600 14px var(--font);color:var(--ink);cursor:pointer}
+.vto>button>i{position:absolute;left:0;top:0;bottom:0;background:var(--tint);transition:width .4s}
+.vto>button>*:not(i){position:relative}
+.vto>button small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.vto>button>b{font:800 15px var(--disp);min-width:18px;text-align:right}
+.vto>button.on{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.vto>button[disabled]{cursor:default;color:var(--ink);opacity:1}
+.vts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.vts .btn{min-width:48px;padding:0}
+/* ---------- dia de chuva ---------- */
+.chvr{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--tint);display:grid;gap:2px}
+.chvr span{font-size:12px;font-weight:700;color:var(--deep2)}.chvr b{font:800 17px/1.25 var(--disp)}
+.chvr.in{animation:up .3s ease}
+@media (prefers-reduced-motion:reduce){.chvr.in{animation:none}.vto>button>i{transition:none}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="app.js?v=3cb12401"></script>
-<script src="boot.js?v=176dfc8d"></script>
+<script src="app.js?v=868f7666"></script>
+<script src="boot.js?v=ffab4bc5"></script>
 </body>
 </html>
