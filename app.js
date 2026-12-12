@@ -291,6 +291,7 @@ function renderAgora() {
  const cards = [];
  if (!ME) cards.push(['users', 'Quem é você?', 'Escolha seu nome para personalizar o app.', () => openWho()]);
  const f = myFam();
+ if (ME && spDay() <= '2026-12-17' && dpItens().length && !dpMeus()) cards.unshift(['cart', 'Despensa: o que você leva de casa?', 'Diga o que leva e o que prefere comprar em Coroados.', () => go('comida', 'despensa')]);
  if (f) {
   const { done, total } = ckProgress(f);
   const ob = ckObrig(f); if (ob.total && ob.done < ob.total) cards.unshift(['flag', 'Levar roupa de cama, toalhas e travesseiros', `A casa não fornece. ${ob.done ? 'Faltam ' + (ob.total - ob.done) + ' de ' + ob.total + ' no checklist.' : 'Marque no checklist quando separar.'}`, () => go('check', 'familia')]);
@@ -325,6 +326,8 @@ function renderCheck() {
  const ob = ckObrig(f), obOk = ob.total && ob.done === ob.total;
  $('#ckObr').hidden = !ob.total; $('#ckObr').className = 'ckobr' + (obOk ? ' ok' : '');
  $('#ckObr').innerHTML = ob.total ? `<div class="ckobh">${ic(obOk ? 'check' : 'flag')}<div><b>${obOk ? 'Obrigatórios conferidos' : 'Obrigatório levar'}</b><span>${esc(D.CASA_LEVAR || '')}</span></div><em>${ob.done}/${ob.total}</em></div>${ob.its.map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${it.ok ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${it.ok ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b.replace(/^obrigatório: /, ''))}</em>` : ''}</span></label>` }).join('')}` : '';
+ const cmb = dpDaFamilia(f); $('#ckCmb').hidden = !cmb.length;
+ $('#ckCmb').innerHTML = cmb.length ? `<div class="ckobh">${ic('cart')}<div><b>Combinado para a casa</b><span>O que a família disse que leva da despensa.</span></div><button type="button" class="btn ghost sm" data-go="comida" data-sub="despensa">Mudar</button></div><ul class="ul">${cmb.map(x => `<li>${esc(x.t)}: <b>${esc(dpQtd(x.q, x.u))}</b> <span class="muted">(${esc(x.quem.join(', '))})</span></li>`).join('')}</ul>` : '';
  const cats = ckCats(f); if (!cats.find(c => c[0] === ckCat)) ckCat = cats[0][0];
  $('#ckTabs').innerHTML = cats.map(c => { const its = ckItems(f, c[0]); const d = its.filter(i => dn[i.k]).length; return `<button data-c="${c[0]}" class="${c[0] === ckCat ? 'on' : ''} ${d === its.length ? 'done' : ''}">${esc(c[1])}<em>${d}/${its.length}</em></button>` }).join('');
  $('#ckList').innerHTML = ckItems(f, ckCat).map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${dn[it.k] ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${dn[it.k] ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</span>${it.x ? `<button class="del" data-rx="${esc(it.k.slice(2))}" aria-label="Tirar item">${ic('x')}</button>` : ''}</label>` }).join('');
@@ -775,7 +778,7 @@ function openExpense(ex) {
 $('#cpRes').addEventListener('click', () => { const fs = turma().familias, { B, total } = calc(), tr = transfers(B, fs); const ml = { pessoa: 'por pessoa (criança conta ½)', adulto: 'por adulto', familia: 'por família' }[turma().modo]; copy(`*Coroados 2026: acerto da Confraria*\nTotal: ${brl(total)} (${list('despesas').length} lançamentos) · divisão ${ml}\n\n` + fs.map(f => `${f.nome}: pagou ${brl(B[f.id].pago)}, parte ${brl(B[f.id].deve)}`).join('\n') + '\n\n*Pix para acertar:*\n' + (tr.length ? tr.map(t => `${famName(t[0])} → ${famName(t[1])}: ${brl(t[2])}${(famById(t[1]) || {}).pix ? ' (Pix: ' + famById(t[1]).pix + ')' : ''}`).join('\n') : 'Ninguém deve nada.')) });
 $('#cpCsv').addEventListener('click', () => { const fs = turma().familias; const rows = [['Data', 'Descrição', 'Categoria', 'Valor', 'Pagou', ...fs.map(f => 'Parte ' + f.nome)]]; list('despesas').sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(e => { const sh = shares(e, fs); rows.push([e.data || '', e.desc, catOf(e.cat)[1], String(e.valor).replace('.', ','), famName(e.pagou), ...fs.map(f => (sh[f.id] || 0).toFixed(2).replace('.', ','))]) }); copy(rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n')) });
 on('despesas', () => { renderContas(); renderAgora() }); on('acertos', renderContas);
-on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderAgora(); renderQuartos(); renderFones(); renderAvisos(); renderMe(); fillCasa() });
+on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderDesp(); renderCheck(); renderAgora(); renderQuartos(); renderFones(); renderAvisos(); renderMe(); fillCasa() });
 
 /* ---------- confete ---------- */
 function confetti(n = 140, s) { window.som && window.som(s || (n > 100 ? 'festa' : 'boa')); if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
@@ -1083,6 +1086,79 @@ $('#cList').addEventListener('click', e => { const b = e.target.closest('[data-r
 $('#cClr').addEventListener('click', async () => { for (const x of list('compras').filter(c => c.ok)) await remove('compras', x.id) });
 $('#cCp').addEventListener('click', () => copy('*Mercado Coroados*\n' + list('compras').filter(x => !x.ok && x.txt).map(x => '• ' + x.txt).join('\n')));
 on('compras', () => { renderComp(); renderTiles() });
+/* ---------- despensa: levar de casa ou comprar lá ---------- */
+const DP_UN = ['unidade', 'pacote', 'kg', 'litro', 'garrafa', 'frasco', 'rolo', 'caixa', 'lata', 'sachê', 'kit'];
+const DP_ST = { casa: 'Vem de casa', parcial: 'Falta parte', la: 'Comprar lá', aberto: 'Em aberto' };
+const dpCfg = () => S.config.despensa || {};
+const dpQtd = (q, u) => { const w = String(u || 'unidade').split(' '); if (q !== 1 && !/^(kg|g|l|ml)$/i.test(w[0]) && !/s$/.test(w[0])) w[0] += 's'; return q + ' ' + w.join(' ') };
+const dpNome = p => p.n.replace(/ \(.*\)/, '');
+function dpItens(comFora) {
+ const c = dpCfg(), L = [];
+ (D.DESPENSA || []).forEach(g => g[1].forEach(it => { const key = 'b_' + it[0], e = (c.e || {})[key] || null; L.push({ key, base: 1, g: g[0], t0: it[1], u0: it[2], m0: it[3], t: (e && e.t) || it[1], u: (e && e.u) || it[2], m: (e && +e.m) || it[3], ed: !!e, fora: !!(c.x || {})[key] }) }));
+ Object.entries(c.n || {}).forEach(([id, v]) => { if (v && v.t) L.push({ key: 'n_' + id, id, g: 'Incluídos pela turma', t: v.t, u: v.u || 'unidade', m: +v.m || 1, por: v.por || '', fora: !!(c.x || {})['n_' + id] }) });
+ return L.filter(i => comFora || !i.fora);
+}
+function dpDe(it) {
+ const p = (dpCfg().p || {})[it.key] || {}, lev = [], la = [];
+ Object.entries(p).forEach(([sl, v]) => { const pe = PEOPLE.find(x => slug(x.n) === sl); if (!pe) return; if (v === 'la') la.push(pe); else if (v && +v.q > 0) lev.push({ p: pe, q: +v.q }) });
+ const tot = lev.reduce((a, x) => a + x.q, 0), meu = ME ? p[slug(ME)] : null;
+ return { lev, la, tot, falta: Math.max(0, it.m - tot), st: tot >= it.m ? 'casa' : tot > 0 ? 'parcial' : la.length ? 'la' : 'aberto', meuQ: meu && meu !== 'la' ? +meu.q || 0 : 0, meuLa: meu === 'la', merc: (dpCfg().k || {})[it.key] || null };
+}
+const dpMeus = () => ME ? dpItens().filter(it => { const r = dpDe(it); return r.meuQ || r.meuLa }).length : 0;
+const dpDaFamilia = f => dpItens().map(it => { const lev = dpDe(it).lev.filter(x => x.p.f === f); return lev.length ? { t: it.t, q: lev.reduce((a, x) => a + x.q, 0), u: it.u, quem: lev.map(x => dpNome(x.p)) } : null }).filter(Boolean);
+const dpPraMercado = () => dpItens().map(it => ({ it, r: dpDe(it) })).filter(x => x.r.falta > 0 && !x.r.merc);
+function renderDesp() {
+ const el = $('#dpList'); if (!el) return; const R = dpItens().map(it => ({ it, r: dpDe(it) })), n = st => R.filter(x => x.r.st === st).length;
+ $('#dpSum').innerHTML = ['casa', 'parcial', 'la', 'aberto'].map(st => `<div class="${st}"><b>${n(st)}</b><span>${DP_ST[st]}</span></div>`).join('');
+ let g = '';
+ el.innerHTML = R.map(({ it, r }) => {
+  const head = it.g !== g ? `<p class="casag">${esc(it.g)}</p>` : ''; g = it.g;
+  const quem = r.lev.map(x => `<span class="dpc">${av(x.p.n)}${esc(dpNome(x.p))} <b>${x.q}</b></span>`).join('') + (r.la.length ? `<span class="dpc la">${ic('cart')}Comprar lá: ${esc(r.la.map(dpNome).join(', '))}</span>` : '');
+  const acoes = r.meuQ ? `<div class="dpst"><button type="button" data-dpm aria-label="Levar menos ${esc(it.t)}">−</button><b>Levo ${esc(dpQtd(r.meuQ, it.u))}</b><button type="button" data-dpp aria-label="Levar mais ${esc(it.t)}">+</button></div><button type="button" class="btn ghost sm" data-dpc>Comprar lá</button>` : `<button type="button" class="btn sm" data-dpl>${ic('car')}Eu levo</button><button type="button" class="btn ghost sm${r.meuLa ? ' on' : ''}" data-dpc aria-pressed="${r.meuLa}">${ic(r.meuLa ? 'check' : 'cart')}Comprar lá</button>`;
+  return `${head}<div class="dp ${r.st}" data-k="${esc(it.key)}"><div class="dph"><div><b>${esc(it.t)}</b><span>Para a casa: ${esc(dpQtd(it.m, it.u))}${r.tot ? ` · de casa: ${r.tot}` : ''}</span></div><em>${r.st === 'parcial' ? 'Faltam ' + r.falta : DP_ST[r.st]}</em><button type="button" class="mled" data-dpe aria-label="Editar ${esc(it.t)}">${ic('edit')}</button></div>${r.tot ? `<div class="dpbar"><i style="width:${Math.min(100, Math.round(r.tot / it.m * 100))}%"></i></div>` : ''}${quem ? `<div class="dpq">${quem}</div>` : ''}${r.merc ? `<p class="dpmk">${ic('check')}Na lista do mercado: ${esc(dpQtd(+r.merc.q || 1, it.u))}</p>` : ''}<div class="dpa">${acoes}</div></div>`
+ }).join('') || '<div class="empty">Lista vazia. Inclua o primeiro item.</div>';
+ const fora = dpItens(true).filter(i => i.fora).length; $('#dpFora').hidden = !fora; $('#dpFora').innerHTML = fora ? `<button type="button" class="lk" id="dpTir">${fora} ${fora > 1 ? 'itens tirados' : 'item tirado'}: ver e restaurar</button>` : '';
+ const pm = dpPraMercado(), ja = R.filter(x => x.r.merc).length, antes = spDay() < '2026-12-16';
+ $('#dpFimTx').textContent = (antes ? 'Combinado: a turma responde até quarta, 16/12, junto com o cardápio. Depois, o que não vier de casa vai para a lista do mercado.' : 'O que não vier de casa vai para a lista do mercado, só com a quantidade que falta.') + (ja ? ` Já estão lá: ${ja}.` : '');
+ $('#dpMerc').disabled = !pm.length; $('#dpMerc').innerHTML = pm.length ? `${ic('cart')}Mandar ${pm.length} ${pm.length > 1 ? 'itens' : 'item'} para o mercado` : 'Nada para mandar ao mercado';
+}
+function dpEditar(key) {
+ const it = key ? dpItens(true).find(i => i.key === key) : null; if (key && !it) return; const un = it && !DP_UN.includes(it.u) ? [it.u].concat(DP_UN) : DP_UN;
+ openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>${it ? 'Editar item' : 'Incluir item'}</h3><p class="muted small" style="margin:0 0 12px">Vale para todos na hora.</p><form id="dpF" class="erf"><label>Item<input class="inp" id="dpN" maxlength="40" value="${it ? esc(it.t) : ''}" placeholder="Ex.: Maionese" required></label><label>Unidade<select class="inp" id="dpU">${un.map(u => `<option${it && it.u === u ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select></label><label>Quanto a casa precisa<input class="inp" id="dpM" type="number" inputmode="numeric" min="1" max="99" value="${it ? it.m : 1}" required></label><div class="fpgb"><button class="btn">Salvar</button>${it && it.base && it.ed ? '<button type="button" class="btn ghost" id="dpRes">Voltar ao original</button>' : ''}${it ? '<button type="button" class="btn ghost" id="dpDel">Tirar da lista</button>' : ''}</div></form>`, el => {
+  el.querySelector('#dpF').addEventListener('submit', ev => {
+   ev.preventDefault(); const t = el.querySelector('#dpN').value.trim().slice(0, 40), u = el.querySelector('#dpU').value, m = Math.max(1, Math.min(99, Math.round(+el.querySelector('#dpM').value) || 1)); if (!t) return;
+   if (dpItens().some(i => i.key !== key && i.t.toLowerCase() === t.toLowerCase())) { toast('Esse item já está na lista'); return }
+   closeSheet();
+   if (!it) { if (Object.values(dpCfg().n || {}).filter(v => v && v.t).length >= 40) { toast('A lista já tem muitos itens incluídos'); return } patch('config', 'despensa', { n: { [uid('i')]: { t, u, m, ...cardReg() } } }); toast('Item incluído na despensa'); return }
+   if (t === it.t && u === it.u && m === it.m) return;
+   if (it.base) patch('config', 'despensa', { e: { [key]: t === it.t0 && u === it.u0 && m === it.m0 ? '' : { t, u, m, ...cardReg() } } }); else patch('config', 'despensa', { n: { [it.id]: { t, u, m } } });
+   toast('Item atualizado');
+  });
+  const res = el.querySelector('#dpRes'); if (res) res.addEventListener('click', () => { closeSheet(); patch('config', 'despensa', { e: { [key]: '' } }); toast('Item de volta ao original') });
+  const dl = el.querySelector('#dpDel'); if (dl) dl.addEventListener('click', () => { closeSheet(); patch('config', 'despensa', { x: { [key]: cardReg() } }); toast('Item tirado da despensa', () => patch('config', 'despensa', { x: { [key]: '' } })) });
+ });
+}
+function dpTirados() {
+ const L = dpItens(true).filter(i => i.fora);
+ openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>Itens tirados</h3><div class="erf">${L.map(i => { const q = (dpCfg().x || {})[i.key] || {}; return `<div class="ero"><span class="ert"><b>${esc(i.t)}</b>${q.por ? `<small>tirado por ${esc(String(q.por).split(' ')[0])}</small>` : ''}</span><button class="btn ghost sm" data-rest="${esc(i.key)}">Restaurar</button></div>` }).join('') || '<p class="muted">Nada foi tirado.</p>'}</div>`, el => el.addEventListener('click', ev => { const b = ev.target.closest('[data-rest]'); if (!b) return; patch('config', 'despensa', { x: { [b.dataset.rest]: '' } }); closeSheet(); toast('Item de volta à despensa') }));
+}
+function dpMandar() {
+ const pm = dpPraMercado(); if (!pm.length || !cardQuem()) return; const antes = spDay() < '2026-12-16';
+ openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>Mandar para a lista do mercado</h3><p class="muted small" style="margin:0 0 10px">${antes ? 'A turma ainda pode responder até quarta, 16/12. Se mandar agora, vai o que falta neste momento.' : 'Vai só a quantidade que ninguém disse que leva.'}</p><ul class="ul">${pm.map(x => `<li>${esc(x.it.t)}: ${esc(dpQtd(x.r.falta, x.it.u))}</li>`).join('')}</ul><div class="fpgb" style="margin-top:14px"><button type="button" class="btn" id="dpOk">Mandar ${pm.length} ${pm.length > 1 ? 'itens' : 'item'}</button><button type="button" class="btn ghost" id="dpNo">Agora não</button></div>`, el => {
+  el.querySelector('#dpNo').addEventListener('click', closeSheet);
+  el.querySelector('#dpOk').addEventListener('click', async () => { closeSheet(); const k = {}; for (const x of pm) { await save('compras', uid('c'), { txt: `${x.it.t}: ${dpQtd(x.r.falta, x.it.u)}`, ok: false, ts: Date.now() }); k[x.it.key] = { q: x.r.falta, ...cardReg() } } await patch('config', 'despensa', { k }); toast(`${pm.length} ${pm.length > 1 ? 'itens' : 'item'} na lista do mercado`) });
+ });
+}
+$('#dpList').addEventListener('click', e => {
+ const row = e.target.closest('.dp'); if (!row) return; const key = row.dataset.k, it = dpItens().find(i => i.key === key); if (!it) return;
+ if (e.target.closest('[data-dpe]')) { if (cardQuem()) dpEditar(key); return }
+ const b = e.target.closest('[data-dpl],[data-dpp],[data-dpm],[data-dpc]'); if (!b || !cardQuem()) return; const r = dpDe(it), d = b.dataset;
+ const v = 'dpl' in d ? { q: 1 } : 'dpp' in d ? { q: Math.min(60, r.meuQ + 1) } : 'dpm' in d ? (r.meuQ > 1 ? { q: r.meuQ - 1 } : '') : (r.meuLa ? '' : 'la');
+ patch('config', 'despensa', { p: { [key]: { [slug(ME)]: v } } }); window.som && window.som('tic');
+});
+$('#dpAdd').addEventListener('click', () => { if (cardQuem()) dpEditar(null) });
+$('#dpFora').addEventListener('click', e => { if (e.target.closest('#dpTir')) dpTirados() });
+$('#dpMerc').addEventListener('click', dpMandar);
 function renderCasaTem() { const el = $('#casaTem'); if (!el || !D.CASA_TEM) return; el.innerHTML = `<div class="k">${ic('home')}A casa</div><h3>O que tem lá</h3><p class="casalv">${ic('flag')}<span>${esc(D.CASA_LEVAR || '')}</span></p>${D.CASA_TEM.map(g => `<p class="casag">${esc(g[0])}</p><ul class="ul">${g[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small muted" style="margin-top:10px">Conforme o anúncio do Airbnb.</p>` }
 function fillCasa() { const c = S.config.casa || {}; const a = document.activeElement; if (a && ['nWifi', 'nPass', 'nObs'].includes(a.id)) return; $('#nWifi').value = c.wifi || ''; $('#nPass').value = c.senha || ''; $('#nObs').value = c.obs || '' }
 $('#nSave').addEventListener('click', async () => { await save('config', 'casa', { wifi: $('#nWifi').value.slice(0, 80), senha: $('#nPass').value.slice(0, 80), obs: $('#nObs').value.slice(0, 400) }); $('#nMsg').textContent = 'Salvo' });
@@ -1147,7 +1223,7 @@ function renderFamilia() {
  h += `<div class="card"><div class="k">${ic('coin')}Contas</div><div class="stat" style="margin-top:8px"><div><span>${sal > .004 ? 'A receber' : sal < -.004 ? 'A pagar' : 'Saldo: tudo certo'}</span><b>${brl(Math.abs(sal))}</b></div><div><span>Já pagou</span><b>${brl(pg)}</b></div><div><span>Parte da família</span><b>${brl(b.deve)}</b></div></div><div class="fpgb"><button class="btn ghost sm" data-go="contas" data-sub="resumo">Abrir as contas</button></div></div>`;
  /* checklist e itens da casa */
  const pr = ckProgress(f.id), pc = pr.total ? Math.round(pr.done / pr.total * 100) : 0, ci = (S.config.coletivo || {}).items || {}, leva = D.COLETIVO.filter((_, i) => ci[i] === f.id);
- h += `<div class="card"><div class="k">${ic('check')}Checklist</div><div class="fpgp"><div><i style="width:${Math.max(2, pc)}%"></i></div><span>${pr.done} de ${pr.total} itens separados</span></div>${(() => { const ob = ckObrig(f.id); return ob.total ? `<p class="small" style="margin:10px 0 0"><b${ob.done < ob.total ? ' style="color:var(--coral)"' : ''}>Obrigatórios: ${ob.done} de ${ob.total}.</b> Roupa de cama, toalhas e travesseiros: a casa não fornece.</p>` : '' })()}<p class="small" style="margin:10px 0 0"><b>Leva para a casa:</b> ${leva.length ? esc(leva.join(', ')) + '.' : 'nenhum item escolhido ainda.'}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="check" data-sub="familia">Abrir o checklist</button>` : ''}<button class="btn ghost sm" data-go="check" data-sub="coletivo">Quem leva o quê</button></div></div>`;
+ h += `<div class="card"><div class="k">${ic('check')}Checklist</div><div class="fpgp"><div><i style="width:${Math.max(2, pc)}%"></i></div><span>${pr.done} de ${pr.total} itens separados</span></div>${(() => { const c = dpDaFamilia(f.id); return c.length ? `<p class="small" style="margin:10px 0 0"><b>Da despensa:</b> ${c.map(x => esc(x.t) + ' (' + esc(dpQtd(x.q, x.u)) + ')').join(', ')}.</p>` : '' })()}${(() => { const ob = ckObrig(f.id); return ob.total ? `<p class="small" style="margin:10px 0 0"><b${ob.done < ob.total ? ' style="color:var(--coral)"' : ''}>Obrigatórios: ${ob.done} de ${ob.total}.</b> Roupa de cama, toalhas e travesseiros: a casa não fornece.</p>` : '' })()}<p class="small" style="margin:10px 0 0"><b>Leva para a casa:</b> ${leva.length ? esc(leva.join(', ')) + '.' : 'nenhum item escolhido ainda.'}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="check" data-sub="familia">Abrir o checklist</button>` : ''}<button class="btn ghost sm" data-go="check" data-sub="coletivo">Quem leva o quê</button></div></div>`;
  /* escala */
  let nt = 0; const es = D.DAYS.map((d, a) => { const ts = D.ESCALA_TAREFAS.map((t, ti) => !escFora(a, ti) && escFam(a, ti) === f.id ? t[1] : '').filter(Boolean); nt += ts.length; return ts.length ? `<div class="${d.d === today ? 'hoje' : ''}"><b>${d.w} ${d.n}</b><span>${esc(ts.join(', '))}</span></div>` : '' }).join('');
  h += `<div class="card"><div class="k">${ic('flag')}Escala da casa</div><p class="small muted" style="margin:6px 0 0">${nt} ${nt === 1 ? 'tarefa' : 'tarefas'} nos seis dias.</p><div class="fpgl">${es || '<div><span>Nenhuma tarefa nesta escala.</span></div>'}</div><div class="fpgb"><button class="btn ghost sm" data-go="casa" data-sub="escalas">Ver a escala</button></div></div>`;
@@ -1160,7 +1236,7 @@ $('#famSel').addEventListener('click', e => { const b = e.target.closest('[data-
 document.addEventListener('click', e => { const b = e.target.closest('[data-abrefam]'); if (b) { e.preventDefault(); abrirFamilia(b.dataset.abrefam) } });
 ['config', 'viagem', 'check', 'despesas', 'acertos'].forEach(c => on(c, () => { if (curView === 'familia') renderFamilia() }));
 addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] === 'familia') renderFamilia() });
-function renderAll() { renderCasaTem(); renderFamilia(); renderMenu(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
+function renderAll() { renderCasaTem(); renderFamilia(); renderMenu(); renderDesp(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });

@@ -696,6 +696,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    <div class="card" id="ckCard">
     <div class="ckhead"><div><h3 id="ckTitle">Família</h3><p class="small muted" style="margin-top:2px">Sincroniza entre os celulares da mesma família.</p></div><div style="display:flex;gap:10px;align-items:center"><span class="pc" id="ckPc">0%</span><span id="ckRing"></span></div></div>
     <div class="ckobr" id="ckObr"></div>
+    <div class="ckcmb" id="ckCmb" hidden></div>
     <div class="cktabs" id="ckTabs"></div>
     <div id="ckList"></div>
     <form class="add" id="ckAdd"><input class="inp" id="ckIn" maxlength="60" placeholder="Adicionar item nesta lista" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form>
@@ -751,9 +752,13 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 
 <section class="view" id="v-comida" hidden>
  <div class="wrap">
-  <div class="ph"><h2>Comida</h2><p>A votação do cardápio, a conta do churrasco e a lista do mercado.</p></div>
-  <div class="subtabs" id="cmTabs"><button data-t="cardapio">Cardápio</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button></div>
+  <div class="ph"><h2>Comida</h2><p>A votação do cardápio, a despensa da casa, a conta do churrasco e a lista do mercado.</p></div>
+  <div class="subtabs" id="cmTabs"><button data-t="cardapio">Cardápio</button><button data-t="despensa">Despensa</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button></div>
   <div class="pane" data-p="cardapio"><div class="card" id="votoTopo" style="margin-bottom:14px"></div><div class="grid" id="menu"></div></div>
+  <div class="pane" data-p="despensa" hidden><div class="cols">
+   <div class="card" id="dpCard"><div class="k"><svg class="ic"><use href="#i-cart"/></svg>Despensa da casa</div><h3>Levar de casa ou comprar lá?</h3><p class="small muted" style="margin:4px 0 12px">Em cada item, diga quanto você leva de casa ou marque que prefere comprar em Coroados. Todo mundo vê o resultado na hora.</p><div class="dpsum" id="dpSum"></div><div id="dpList"></div><button type="button" class="mladd" id="dpAdd"><svg class="ic"><use href="#i-plus"/></svg>Incluir item</button><p class="small muted" id="dpFora" style="margin:10px 0 0" hidden></p></div>
+   <div class="card" id="dpFim"><h3>Fechar a lista</h3><p class="small muted" style="margin:4px 0 12px" id="dpFimTx"></p><button type="button" class="btn" id="dpMerc"></button></div>
+  </div></div>
   <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
   <div class="pane" data-p="compras" hidden><div class="card"><h3>Lista do mercado</h3><p class="small muted" style="margin:4px 0 12px">Quem for ao mercado marca o que já pegou.</p><form class="add" id="fc" style="margin-top:0"><input class="inp" id="cIn" maxlength="60" placeholder="Adicionar item" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form><div class="sug" id="sug"></div><div id="cList"></div><div class="row"><button class="btn ghost" id="cClr">Limpar marcados</button><button class="btn ghost" id="cCp"><svg class="ic"><use href="#i-copy"/></svg>Copiar lista</button></div></div></div>
  </div>
@@ -1232,11 +1237,39 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .ckobr .it:first-of-type{border-top:1px solid rgba(238,90,58,.25)}.ckobr .it{border-color:rgba(238,90,58,.18)}
 .casalv{display:flex;gap:8px;align-items:flex-start;margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(238,90,58,.08);font-size:14px;line-height:1.35;font-weight:700}.casalv .ic{flex:none;width:18px;height:18px;color:var(--coral);margin-top:1px}
 .casag{margin:12px 0 2px;font-size:12.5px;font-weight:800;color:var(--deep);text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- despensa: levar de casa ou comprar lá ---------- */
+.dpsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.dpsum div{display:grid;gap:1px;justify-items:center;padding:8px 4px;border-radius:14px;background:var(--bg);text-align:center}
+.dpsum b{font:800 20px var(--disp);line-height:1.1}.dpsum span{font-size:11px;font-weight:700;color:var(--mute);line-height:1.15}
+.dpsum .casa b{color:#2f9a62}.dpsum .parcial b{color:#c98a12}.dpsum .la b{color:var(--deep)}.dpsum .aberto b{color:var(--mute)}
+.dp{padding:12px 0;border-top:1px solid var(--line)}.casag+.dp{border-top:0;padding-top:6px}
+.dph{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.dph>div{display:grid;gap:1px;min-width:0}.dph b{font-size:15px;line-height:1.25}.dph span{font-size:12.5px;color:var(--mute)}
+.dph em{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.dp.casa .dph em{background:rgba(47,154,98,.14);color:#237a4d}.dp.parcial .dph em{background:rgba(232,163,23,.18);color:#8a5d06}.dp.la .dph em{background:var(--tint);color:var(--deep2)}
+.dpbar{height:5px;margin:8px 0 0;border-radius:99px;background:var(--bg);overflow:hidden}.dpbar i{display:block;height:100%;border-radius:99px;background:#e8a317;transition:width .35s ease}.dp.casa .dpbar i{background:#2f9a62}
+.dpq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dpc{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:99px;background:var(--bg);font-size:12.5px;font-weight:700}
+.dpc .av{width:20px;height:20px;font-size:9px;border-width:1px;box-shadow:none;flex:none}.dpc b{font-weight:800;color:var(--deep)}
+.dpc.la{padding-left:9px;color:var(--mute);font-weight:600}.dpc.la .ic{width:13px;height:13px;flex:none}
+.dpmk{display:flex;align-items:center;gap:5px;margin:8px 0 0;font-size:12.5px;font-weight:700;color:#237a4d}.dpmk .ic{width:14px;height:14px}
+.dpa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.dpa .btn.sm{min-height:36px;padding:0 13px;font-size:13px}.dpa .btn .ic{width:15px;height:15px}
+.dpa .btn.ghost.on{border-color:var(--deep);color:var(--deep);background:var(--tint)}
+.dpst{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:99px;background:rgba(47,154,98,.12);border:1.5px solid rgba(47,154,98,.4)}
+.dpst button{width:32px;height:32px;border:0;border-radius:50%;background:#fff;color:#237a4d;font:800 19px var(--font);line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dpst b{padding:0 8px;font-size:13.5px;color:#1f6b44;white-space:nowrap}
+.lk{border:0;background:none;padding:0;color:var(--deep);font:700 13px var(--font);text-decoration:underline;cursor:pointer}
+#dpMerc:disabled{opacity:.55;box-shadow:none;cursor:default}
+.ckcmb{margin:10px 0 4px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg)}.ckcmb[hidden]{display:none}
+.ckcmb .ckobh>.ic{color:var(--deep)}.ckcmb .ckobh{align-items:center;padding-bottom:4px}.ckcmb .ul{margin:0}.ckcmb .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+@media(max-width:430px){#cmTabs{gap:5px}#cmTabs button{padding:0 9px;font-size:13.5px}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=8c3387f6"></script>
-<script src="app.js?v=489a2860"></script>
-<script src="boot.js?v=6b48a85e"></script>
+<script src="guia.js?v=ed0cc725"></script>
+<script src="app.js?v=c0bec91e"></script>
+<script src="boot.js?v=69529d44"></script>
 </body>
 </html>

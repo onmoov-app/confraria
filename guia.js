@@ -36,6 +36,7 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
    { go: ['comida', 'cardapio'], sel: '#votoTopo', t: 'Votação do cardápio', x: 'Cada refeição tem três opções. Vote até quarta, 16/12, e veja a prévia na hora.' },
    { sel: '#menu details', t: 'Cada refeição', x: 'Abra a refeição, escolha uma opção ou sugira outra. Em Editar, qualquer um muda o nome, as opções ou tira a refeição.' },
    { sel: '#menu .mladd', t: 'Incluir refeição', x: 'Faltou um lanche da tarde ou uma sobremesa? Inclua a refeição no dia e ela entra na votação.' },
+   { go: ['comida', 'despensa'], sel: '#dpCard', t: 'Despensa', x: 'A lista básica da casa. Em cada item, diga quanto você leva de casa ou marque que prefere comprar lá. O que faltar vai para a lista do mercado.' },
    { go: ['comida', 'churras'], sel: cartao('#cPeople'), t: 'Churrasco', x: 'Diga quanto cada um come e bebe. O app faz a conta e manda para a lista do mercado.' },
    { go: ['comida', 'compras'], sel: cartao('#cIn'), t: 'Mercado', x: 'Uma lista só para a turma. Quem for ao mercado marca o que já pegou.' }] },
   check: { nome: 'Checklist', passos: [
