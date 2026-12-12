@@ -315,7 +315,16 @@ function renderAgora() {
 /* ---------- checklist por família ---------- */
 let ckCat = 'mala';
 const ckCats = f => D.CHECK.filter(c => c[0] !== 'bebe' || f === 'f1');
-function ckItems(f, cat) { const base = (D.CHECK.find(c => c[0] === cat) || [, , []])[2].map((t, i) => ({ k: cat + ':' + i, t })); const ex = Object.entries((S.check[f] || {}).extra || {}).filter(([, v]) => v && v.c === cat && v.t).map(([id, v]) => ({ k: 'x:' + id, t: v.t, x: 1 })); return base.concat(ex) }
+const ckG = () => S.config.checklist || {};
+const ckTrava = k => (D.CHECK_OBRIG || []).includes(k);
+/* texto e sumiço de cada item: a família vale sobre a turma, que vale sobre a lista de partida */
+function ckItems(f, cat, comFora) {
+ const F = S.check[f] || {}, G = ckG();
+ const base = (D.CHECK.find(c => c[0] === cat) || [, , []])[2].map((t, i) => { const k = cat + ':' + i, ef = (F.ed || {})[k], eg = ((G.e || {})[k] || {}).t, xf = (F.fora || {})[k], xg = (G.x || {})[k], trava = ckTrava(k); return trava ? { k, t: t, t0: t, trava } : { k, c: cat, t0: t, tg: eg || t, t: ef || eg || t, ed: ef ? 'f' : eg ? 'g' : '', fora: xg ? 'g' : xf ? 'f' : '', por: ((xg || xf) || {}).por || '' } });
+ const ex = Object.entries(F.extra || {}).filter(([, v]) => v && v.c === cat && v.t).map(([id, v]) => ({ k: 'x:' + id, c: cat, t: v.t, x: 1 }));
+ return base.concat(ex).filter(i => comFora || !i.fora);
+}
+const ckTodos = (f, comFora) => ckCats(f).flatMap(c => ckItems(f, c[0], comFora));
 function ckProgress(f) { const dn = (S.check[f] || {}).done || {}; let done = 0, total = 0; ckCats(f).forEach(c => ckItems(f, c[0]).forEach(it => { total++; if (dn[it.k]) done++ })); return { done, total } }
 const ckObrig = f => { const dn = (S.check[f] || {}).done || {}, its = []; ckCats(f).forEach(c => ckItems(f, c[0]).forEach(it => { if ((D.CHECK_OBRIG || []).includes(it.k)) its.push({ ...it, ok: !!dn[it.k] }) })); return { its, done: its.filter(i => i.ok).length, total: its.length } };
 function ring(p, sz = 54) { const r = sz / 2 - 5, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 ${sz} ${sz}" style="width:${sz}px;height:${sz}px"><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * p} ${c}" opacity="${p > 0 ? 1 : 0}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>` }
@@ -330,12 +339,36 @@ function renderCheck() {
  $('#ckCmb').innerHTML = cmb.length ? `<div class="ckobh">${ic('cart')}<div><b>Combinado para a casa</b><span>O que a família disse que leva da despensa.</span></div><button type="button" class="btn ghost sm" data-go="comida" data-sub="despensa">Mudar</button></div><ul class="ul">${cmb.map(x => `<li>${esc(x.t)}: <b>${esc(dpQtd(x.q, x.u))}</b> <span class="muted">(${esc(x.quem.join(', '))})</span></li>`).join('')}</ul>` : '';
  const cats = ckCats(f); if (!cats.find(c => c[0] === ckCat)) ckCat = cats[0][0];
  $('#ckTabs').innerHTML = cats.map(c => { const its = ckItems(f, c[0]); const d = its.filter(i => dn[i.k]).length; return `<button data-c="${c[0]}" class="${c[0] === ckCat ? 'on' : ''} ${d === its.length ? 'done' : ''}">${esc(c[1])}<em>${d}/${its.length}</em></button>` }).join('');
- $('#ckList').innerHTML = ckItems(f, ckCat).map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${dn[it.k] ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${dn[it.k] ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</span>${it.x ? `<button class="del" data-rx="${esc(it.k.slice(2))}" aria-label="Tirar item">${ic('x')}</button>` : ''}</label>` }).join('');
+ $('#ckList').innerHTML = ckItems(f, ckCat).map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${dn[it.k] ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${dn[it.k] ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</span>${it.trava ? '' : `<button type="button" class="cked" data-cke="${esc(it.k)}" aria-label="Editar ou tirar ${esc(a)}">${ic('edit')}</button>`}</label>` }).join('') || '<div class="empty">Nenhum item nesta lista.</div>';
+ const fora = ckTodos(f, true).filter(i => i.fora).length; $('#ckFora').hidden = !fora; $('#ckFora').innerHTML = fora ? `<button type="button" class="lk" id="ckTir">${fora} ${fora > 1 ? 'itens tirados' : 'item tirado'}: ver e restaurar</button>` : '';
+}
+function ckEditar(f, k) {
+ const it = ckTodos(f, true).find(i => i.k === k); if (!it || it.trava) return; const [a, b] = it.t.split('|'); let sc = 'f';
+ const dica = { f: 'Muda só no checklist da sua família.', g: 'Muda no checklist das quatro famílias. O que cada uma já marcou continua marcado.' };
+ openSheet(`<p class="k">${ic('check')}Checklist</p><h3>Editar item</h3><form id="ceF" class="erf" style="margin-top:10px"><label>Item<input class="inp" id="ceT" maxlength="60" value="${esc(a)}" required></label><label>Observação (opcional)<input class="inp" id="ceO" maxlength="60" value="${esc(b || '')}" placeholder="Ex.: um por pessoa"></label>${it.x ? '<p class="muted small" style="margin:0">Item incluído pela sua família: a mudança vale só para ela.</p>' : `<div class="cesc" role="group" aria-label="Para quem vale a mudança"><button type="button" class="on" data-sc="f" aria-pressed="true">Só a nossa família</button><button type="button" data-sc="g" aria-pressed="false">Todas as famílias</button></div><p class="muted small" id="ceH" style="margin:0">${dica.f}</p>`}<div class="fpgb"><button class="btn">Salvar</button>${it.ed ? `<button type="button" class="btn ghost" id="ceRes">${it.ed === 'f' ? 'Voltar ao texto da turma' : 'Voltar ao original (todas)'}</button>` : ''}<button type="button" class="btn ghost" id="ceDel">Tirar da lista</button></div></form>`, el => {
+  const esc2 = el.querySelector('.cesc'); if (esc2) esc2.addEventListener('click', ev => { const bt = ev.target.closest('[data-sc]'); if (!bt) return; sc = bt.dataset.sc; esc2.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt) }); el.querySelector('#ceH').textContent = dica[sc] });
+  el.querySelector('#ceF').addEventListener('submit', ev => {
+   ev.preventDefault(); const t1 = el.querySelector('#ceT').value.replace(/\|/g, ' ').trim().slice(0, 60), o = el.querySelector('#ceO').value.replace(/\|/g, ' ').trim().slice(0, 60); if (!t1) return; const t = t1 + (o ? '|' + o : ''); closeSheet();
+   if (it.x) { if (t !== it.t) { patch('check', f, { extra: { [k.slice(2)]: { t } } }); toast('Item atualizado') } return }
+   if (sc === 'g') { if (t === it.tg && it.ed !== 'f') return; patch('config', 'checklist', { e: { [k]: t === it.t0 ? '' : { t, ...cardReg() } } }); if (it.ed === 'f') patch('check', f, { ed: { [k]: '' } }); toast('Item atualizado para todas as famílias'); return }
+   if (t === it.t) return; patch('check', f, { ed: { [k]: t === it.tg ? '' : t } }); toast('Item atualizado na sua lista');
+  });
+  const res = el.querySelector('#ceRes'); if (res) res.addEventListener('click', () => { closeSheet(); if (it.ed === 'f') patch('check', f, { ed: { [k]: '' } }); else patch('config', 'checklist', { e: { [k]: '' } }); toast('Item de volta ao texto anterior') });
+  el.querySelector('#ceDel').addEventListener('click', () => { closeSheet();
+   if (it.x) { const id = k.slice(2), antes = { c: it.c, t: it.t }; patch('check', f, { extra: { [id]: { c: '', t: '' } } }); toast('Item tirado', () => patch('check', f, { extra: { [id]: antes } })); return }
+   if (sc === 'g') { patch('config', 'checklist', { x: { [k]: cardReg() } }); toast('Item tirado para todas as famílias', () => patch('config', 'checklist', { x: { [k]: '' } })) }
+   else { patch('check', f, { fora: { [k]: cardReg() } }); toast('Item tirado da sua lista', () => patch('check', f, { fora: { [k]: '' } })) } });
+ });
+}
+function ckTirados(f) {
+ const L = ckTodos(f, true).filter(i => i.fora);
+ openSheet(`<p class="k">${ic('check')}Checklist</p><h3>Itens tirados</h3><div class="erf" style="margin-top:10px">${L.map(i => `<div class="ero"><span class="ert"><b>${esc(i.t.split('|')[0])}</b><small>${i.fora === 'g' ? 'tirado de todas as famílias' : 'tirado da sua lista'}${i.por ? ' por ' + esc(String(i.por).split(' ')[0]) : ''}</small></span><button class="btn ghost sm" data-rest="${esc(i.k)}" data-sc="${i.fora}">Restaurar</button></div>`).join('') || '<p class="muted">Nada foi tirado.</p>'}</div>`, el => el.addEventListener('click', ev => { const b = ev.target.closest('[data-rest]'); if (!b) return; const k = b.dataset.rest; if (b.dataset.sc === 'g') patch('config', 'checklist', { x: { [k]: '' } }); else patch('check', f, { fora: { [k]: '' } }); closeSheet(); toast('Item de volta à lista') }));
 }
 $('#ckTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ckCat = b.dataset.c; renderCheck() } });
 const ckMarca = e => { const k = e.target.dataset.k; if (!k) return; const f = myFam(); if (!f) { e.target.checked = false; openWho(); return } patch('check', f, { done: { [k]: e.target.checked } }); const pr = ckProgress(f); if (e.target.checked && pr.total && pr.done >= pr.total) confetti(140, 'pronto') };
 $('#ckList').addEventListener('change', ckMarca); $('#ckObr').addEventListener('change', ckMarca);
-$('#ckList').addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; e.preventDefault(); const f = myFam(); patch('check', f, { extra: { [b.dataset.rx]: { c: '', t: '' } } }) });
+$('#ckList').addEventListener('click', e => { const b = e.target.closest('[data-cke]'); if (!b) return; e.preventDefault(); const f = myFam(); if (!f) { openWho(); return } ckEditar(f, b.dataset.cke) });
+$('#ckFora').addEventListener('click', e => { const f = myFam(); if (e.target.closest('#ckTir') && f) ckTirados(f) });
 $('#ckAdd').addEventListener('submit', e => { e.preventDefault(); const t = $('#ckIn').value.trim().slice(0, 60); if (!t) return; const f = myFam(); if (!f) { openWho(); return } patch('check', f, { extra: { [uid('i')]: { c: ckCat, t } } }); $('#ckIn').value = '' });
 on('check', () => { renderCheck(); renderAgora() });
 

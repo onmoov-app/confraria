@@ -699,6 +699,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
     <div class="ckcmb" id="ckCmb" hidden></div>
     <div class="cktabs" id="ckTabs"></div>
     <div id="ckList"></div>
+    <p class="small muted" id="ckFora" style="margin:8px 0 0" hidden></p>
     <form class="add" id="ckAdd"><input class="inp" id="ckIn" maxlength="60" placeholder="Adicionar item nesta lista" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form>
    </div>
   </div>
@@ -1265,11 +1266,18 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .ckcmb{margin:10px 0 4px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg)}.ckcmb[hidden]{display:none}
 .ckcmb .ckobh>.ic{color:var(--deep)}.ckcmb .ckobh{align-items:center;padding-bottom:4px}.ckcmb .ul{margin:0}.ckcmb .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
 @media(max-width:430px){#cmTabs{gap:5px}#cmTabs button{padding:0 9px;font-size:13.5px}}
+
+/* ---------- checklist: editar ou tirar item ---------- */
+.it>span{flex:1;min-width:0}
+.cked{flex:none;align-self:center;width:32px;height:32px;margin:-4px -4px -4px 0;border:0;border-radius:50%;background:none;color:var(--mute);opacity:.6;cursor:pointer;display:grid;place-items:center}.cked .ic{width:15px;height:15px}
+.cked:hover,.cked:focus-visible{opacity:1;background:var(--bg);color:var(--deep)}
+.cesc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cesc button{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font:700 13.5px var(--font);color:var(--ink);cursor:pointer}
+.cesc button.on{border-color:var(--deep);background:var(--tint);color:var(--deep2)}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=ed0cc725"></script>
-<script src="app.js?v=c0bec91e"></script>
+<script src="guia.js?v=f1519071"></script>
+<script src="app.js?v=e72e34a3"></script>
 <script src="boot.js?v=69529d44"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
    { go: ['check', 'familia'], sel: '#ckObr', opt: 1, t: 'Obrigatório levar', x: 'A casa não fornece roupa de cama, toalhas de banho nem travesseiros. Estes itens ficam em destaque até serem marcados.' },
    { sel: '#ckCard', t: 'Lista da família', x: 'Uma lista pronta por família. Marque o que já separou: vale para todos os celulares da família.' },
    { sel: '#ckTabs', t: 'Categorias', x: 'A lista é dividida por categoria, para conferir uma parte de cada vez.' },
-   { sel: '#ckAdd', t: 'Itens seus', x: 'Faltou alguma coisa? Adicione à lista.' },
+   { sel: '#ckAdd', t: 'Itens seus', x: 'Faltou alguma coisa? Adicione à lista. No lápis de cada item dá para mudar o texto ou tirar o que não faz sentido, só para a sua família ou para todas.' },
    { go: ['check', 'coletivo'], sel: '#colet', t: 'Quem leva o quê', x: 'Itens que servem a casa toda. Escolham a família que leva cada um, para não repetir.' }] },
   explorar: { nome: 'Explorar', passos: [
    { go: ['explorar'], sel: '.xsearch', t: 'Busca', x: 'Procure pelo nome ou pelo que quer comer.' },
