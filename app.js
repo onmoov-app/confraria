@@ -351,7 +351,7 @@ function renderMural() {
 }
 function renderTurma() {
  const role = p => p.k === 'a' ? 'adulto' : p.age ? p.age : p.k === 't' ? 'adolescente' : p.k === 'b' ? 'bebê' : 'criança';
- $('#turmaFam').innerHTML = turma().familias.map(f => { const ps = PEOPLE.filter(p => p.f === f.id); return `<div class="card famc">${carro(f.id, 'famcar')}<div class="famh"><h3>${esc(f.nome)}</h3><span>${ps.length} pessoas</span></div><div class="mem">${ps.map(p => `<button data-face="${esc(p.n)}">${av(p.n, 'lg')}<b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${esc(role(p))}</span></button>`).join('')}</div></div>` }).join('');
+ $('#turmaFam').innerHTML = turma().familias.map(f => { const ps = PEOPLE.filter(p => p.f === f.id); return `<div class="card famc">${carro(f.id, 'famcar')}<div class="famh"><h3>${esc(f.nome)}</h3><span>${ps.length} pessoas</span></div><div class="mem">${ps.map(p => `<button data-face="${esc(p.n)}">${av(p.n, 'lg')}<b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${esc(role(p))}</span></button>`).join('')}</div><div class="fpgb"><button class="btn ghost sm" data-abrefam="${esc(f.id)}">Ver a página da família</button></div></div>` }).join('');
  renderMural();
  const withFace = PEOPLE.filter(p => faceOf(p.n)), rest = PEOPLE.filter(p => !faceOf(p.n));
  $('#tstrip').innerHTML = `<span class="faces">${withFace.concat(rest).slice(0, 6).map(p => av(p.n)).join('')}</span><span><b>Quem vai</b><span>4 famílias, ${PEOPLE.length} pessoas</span></span><svg class="ic" style="color:var(--mute)"><use href="#i-chev"/></svg>`;
@@ -465,8 +465,8 @@ $('#upIn').addEventListener('change', async e => {
 on('album', () => { renderAlbum(); renderTiles() });
 
 /* ---------- navegação ---------- */
-const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'comida', 'sos', 'turma', 'guia'];
-const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', comida: 'Comida', sos: 'Emergência', turma: 'Quem vai', guia: 'Guia do app' };
+const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'comida', 'sos', 'turma', 'guia', 'familia'];
+const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', comida: 'Comida', sos: 'Emergência', turma: 'Quem vai', guia: 'Guia do app', familia: 'Família' };
 const TABS = { roteiro: 'rtTabs', amigo: 'amTabs', casa: 'csTabs', comida: 'cmTabs', contas: 'ctTabs', check: 'ckvTabs' };
 let curView = '';
 function markNav() { $$('[data-nav]').forEach(a => { const v = a.dataset.go, sb = a.dataset.sub; a.classList.toggle('on', v === curView && (!sb || !TABS[v] || LS.get('sub:' + TABS[v], '') === sb)) }) }
@@ -934,9 +934,10 @@ $('#qReset').addEventListener('click', () => { const m = {}; D.PEOPLE.forEach(p 
 /* ---------- telefones da turma ---------- */
 const foneLimpo = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; return d.length === 12 || d.length === 13 ? d : '' };
 const foneBonito = d => d ? `(${d.slice(2, 4)}) ${d.slice(4, d.length - 4)}-${d.slice(-4)}` : '';
+function fonesLinhas(gente) { const fo = S.config.fones || {}; return gente.map(p => { const d = foneLimpo(fo[slug(p.n)]); return `<div class="fn">${av(p.n)}<span><b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${d ? foneBonito(d) : 'sem número'}</span></span><div class="fa">${d ? `<a class="btn ghost sm" href="tel:+${d}" aria-label="Ligar para ${esc(p.n)}">Ligar</a><a class="btn sm" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.n)}">WhatsApp</a>` : ''}<button class="btn ghost sm" data-fone="${esc(p.n)}" aria-label="${d ? 'Editar' : 'Adicionar'} telefone de ${esc(p.n)}">${d ? ic('edit') : 'Adicionar'}</button></div></div>` }).join('') }
 function renderFones() {
- const fo = S.config.fones || {}, gente = D.PEOPLE.filter(p => p.k === 'a' || p.k === 't');
- const html = `<div class="k">${ic('users')}Telefones da turma</div><h3>Ligar ou chamar no WhatsApp</h3><p class="small muted" style="margin:2px 0 8px">Cada um coloca o seu. Os números ficam só no app da turma.</p><div class="fones">${gente.map(p => { const d = foneLimpo(fo[slug(p.n)]); return `<div class="fn">${av(p.n)}<span><b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${d ? foneBonito(d) : 'sem número'}</span></span><div class="fa">${d ? `<a class="btn ghost sm" href="tel:+${d}" aria-label="Ligar para ${esc(p.n)}">Ligar</a><a class="btn sm" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.n)}">WhatsApp</a>` : ''}<button class="btn ghost sm" data-fone="${esc(p.n)}" aria-label="${d ? 'Editar' : 'Adicionar'} telefone de ${esc(p.n)}">${d ? ic('edit') : 'Adicionar'}</button></div></div>` }).join('')}</div>`;
+ const gente = D.PEOPLE.filter(p => p.k === 'a' || p.k === 't');
+ const html = `<div class="k">${ic('users')}Telefones da turma</div><h3>Ligar ou chamar no WhatsApp</h3><p class="small muted" style="margin:2px 0 8px">Cada um coloca o seu. Os números ficam só no app da turma.</p><div class="fones">${fonesLinhas(gente)}</div>`;
  ['#fonesSos', '#fonesTurma'].forEach(id => { const el = $(id); if (el) el.innerHTML = html });
 }
 document.addEventListener('click', e => {
@@ -1042,7 +1043,46 @@ function abertura(forcar) {
 }
 { const b = $('#abBtn'); b && b.addEventListener('click', () => { closeSide(); abertura(true) }) }
 /* ---------- start ---------- */
-function renderAll() { renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
+/* ---------- página da família: o resumo de tudo que é de uma família ---------- */
+let famVer = '';
+const papel = p => p.k === 'a' ? 'adulto' : p.age ? p.age : p.k === 't' ? 'adolescente' : p.k === 'b' ? 'bebê' : 'criança';
+function abrirFamilia(id) { famVer = id || myFam() || ''; renderFamilia(); go('familia'); scrollTo(0, 0) }
+function renderFamilia() {
+ const box = $('#famPg'); if (!box) return;
+ const fs = turma().familias, meu = myFam(); if (!fs.some(f => f.id === famVer)) famVer = fs.some(f => f.id === meu) ? meu : fs[0].id;
+ const f = famById(famVer), ps = PEOPLE.filter(p => p.f === f.id), eu = f.id === meu, today = spDay();
+ $('#famSel').innerHTML = fs.map(x => `<button class="chip${x.id === famVer ? ' on' : ''}" data-fam="${esc(x.id)}" aria-pressed="${x.id === famVer}">${esc(x.nome)}${x.id === meu ? ' · a sua' : ''}</button>`).join('');
+ const img = carro(f.id, 'fpgcar');
+ let h = `<div class="fpgh${img ? '' : ' sem'}">${img}<div class="fpgt"><span>${eu ? 'A sua família' : 'Família'}</span><h2>${esc(f.nome)}</h2></div></div>`;
+ h += `<div class="fpgg">`;
+ /* quem são */
+ h += `<div class="card"><div class="k">${ic('heart')}Quem são</div><div class="mem" style="margin-top:8px">${ps.map(p => `<button data-face="${esc(p.n)}">${av(p.n, 'lg')}<b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${esc(papel(p))}</span></button>`).join('')}</div></div>`;
+ /* viagem */
+ const v = S.viagem[f.id], r = v ? tripCalc(v, false) : null;
+ if (r) { const dia = D.DAYS.find(x => x.d === spDay(r.start)), st = v.status === 'chegou' ? '<span class="pill ok">Chegou</span>' : v.status === 'estrada' ? '<span class="pill">Na estrada</span>' : '';
+  h += `<div class="card"><div class="k" style="justify-content:space-between"><span style="display:inline-flex;gap:6px;align-items:center">${ic('car')}Viagem</span>${st}</div><div class="stat" style="margin-top:8px"><div><span>Sai de ${esc(v.ori === 'OUT' ? v.outN || 'outra cidade' : D.ORIGINS[v.ori])}${dia ? ', ' + dia.w + ' ' + dia.n : ''}</span><b>${hm(r.start)}</b></div><div><span>Chega em Coroados</span><b>${hm(r.end)}</b></div></div><p class="small muted" style="margin:8px 0 0">${esc(D.ROUTES[v.route] ? D.ROUTES[v.route].n : '')}${r.pts.filter(p => p.stop).length ? ' · paradas: ' + esc(r.pts.filter(p => p.stop).map(p => p.n.split(':')[0]).join(', ')) : ''}${v.vdate ? `. Volta: ${esc((D.DAYS.find(x => x.d === v.vdate) || { w: '', n: v.vdate.slice(8) }).w)} ${+v.vdate.slice(8)}, saída ${esc(v.vtime || '12:00')}.` : ''}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="roteiro" data-sub="minha">Ajustar a viagem</button>` : ''}<button class="btn ghost sm" data-go="roteiro" data-sub="comboio">Ver o comboio</button></div></div>` }
+ else h += `<div class="card"><div class="k">${ic('car')}Viagem</div><p class="muted" style="margin:8px 0 0">Ainda não montou a viagem.</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="roteiro" data-sub="minha">Planejar agora</button>` : ''}<button class="btn ghost sm" data-go="roteiro" data-sub="comboio">Ver o comboio</button></div></div>`;
+ /* quarto */
+ const qs = {}; ps.forEach(p => { const q = quartoDe(p.n); (qs[q] = qs[q] || []).push(nomeCurto(p.n)) });
+ h += `<div class="card"><div class="k">${ic('key')}Onde dormem</div><div class="fpgl">${Object.keys(qs).map(q => { const i = quartoInfo(q); return `<div><b>${esc(i.n)}</b><span>${esc(qs[q].join(', '))}${i.c ? ' · ' + esc(i.c) : ''}</span></div>` }).join('')}</div><div class="fpgb"><button class="btn ghost sm" data-go="casa" data-sub="regras">Ver os quartos</button></div></div>`;
+ /* contas */
+ const { B } = calc(), b = B[f.id] || { pago: 0, deve: 0 }, sal = b.pago - b.deve, pg = list('despesas').filter(e => e.pagou === f.id).reduce((s, e) => s + (+e.valor || 0), 0);
+ h += `<div class="card"><div class="k">${ic('coin')}Contas</div><div class="stat" style="margin-top:8px"><div><span>${sal > .004 ? 'A receber' : sal < -.004 ? 'A pagar' : 'Saldo: tudo certo'}</span><b>${brl(Math.abs(sal))}</b></div><div><span>Já pagou</span><b>${brl(pg)}</b></div><div><span>Parte da família</span><b>${brl(b.deve)}</b></div></div><div class="fpgb"><button class="btn ghost sm" data-go="contas" data-sub="resumo">Abrir as contas</button></div></div>`;
+ /* checklist e itens da casa */
+ const pr = ckProgress(f.id), pc = pr.total ? Math.round(pr.done / pr.total * 100) : 0, ci = (S.config.coletivo || {}).items || {}, leva = D.COLETIVO.filter((_, i) => ci[i] === f.id);
+ h += `<div class="card"><div class="k">${ic('check')}Checklist</div><div class="fpgp"><div><i style="width:${Math.max(2, pc)}%"></i></div><span>${pr.done} de ${pr.total} itens separados</span></div><p class="small" style="margin:10px 0 0"><b>Leva para a casa:</b> ${leva.length ? esc(leva.join(', ')) + '.' : 'nenhum item escolhido ainda.'}</p><div class="fpgb">${eu ? `<button class="btn sm" data-go="check" data-sub="familia">Abrir o checklist</button>` : ''}<button class="btn ghost sm" data-go="check" data-sub="coletivo">Quem leva o quê</button></div></div>`;
+ /* escala */
+ let nt = 0; const es = D.DAYS.map((d, a) => { const ts = D.ESCALA_TAREFAS.map((t, ti) => !escFora(a, ti) && escFam(a, ti) === f.id ? t[1] : '').filter(Boolean); nt += ts.length; return ts.length ? `<div class="${d.d === today ? 'hoje' : ''}"><b>${d.w} ${d.n}</b><span>${esc(ts.join(', '))}</span></div>` : '' }).join('');
+ h += `<div class="card"><div class="k">${ic('flag')}Escala da casa</div><p class="small muted" style="margin:6px 0 0">${nt} ${nt === 1 ? 'tarefa' : 'tarefas'} nos seis dias.</p><div class="fpgl">${es || '<div><span>Nenhuma tarefa nesta escala.</span></div>'}</div><div class="fpgb"><button class="btn ghost sm" data-go="casa" data-sub="escalas">Ver a escala</button></div></div>`;
+ /* telefones */
+ const gente = ps.filter(p => p.k === 'a' || p.k === 't');
+ if (gente.length) h += `<div class="card"><div class="k">${ic('users')}Telefones</div><div class="fones" style="margin-top:6px">${fonesLinhas(gente)}</div></div>`;
+ box.innerHTML = h + '</div>';
+}
+$('#famSel').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; famVer = b.dataset.fam; renderFamilia() });
+document.addEventListener('click', e => { const b = e.target.closest('[data-abrefam]'); if (b) { e.preventDefault(); abrirFamilia(b.dataset.abrefam) } });
+['config', 'viagem', 'check', 'despesas', 'acertos'].forEach(c => on(c, () => { if (curView === 'familia') renderFamilia() }));
+function renderAll() { renderFamilia(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });

@@ -498,6 +498,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <a href="#check" data-go="check" data-nav><svg class="ic"><use href="#i-check"/></svg>Checklist</a>
   <a href="#contas" data-go="contas" data-nav><svg class="ic"><use href="#i-coin"/></svg>Contas</a>
   <h5>A turma</h5>
+  <a href="#familia" data-abrefam="" data-nav data-go="familia"><svg class="ic"><use href="#i-users"/></svg>Minha família</a>
   <a href="#turma" data-go="turma" data-nav><svg class="ic"><use href="#i-heart"/></svg>Quem vai</a>
   <a href="#fotos" data-go="fotos" data-nav><svg class="ic"><use href="#i-camera"/></svg>Fotos</a>
   <a href="#amigo" data-go="amigo" data-nav><svg class="ic"><use href="#i-gift"/></svg>Amigo secreto</a>
@@ -769,6 +770,12 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
  </div>
 </section>
 
+<section class="view" id="v-familia" hidden>
+ <div class="wrap">
+  <div class="chips" id="famSel" role="group" aria-label="Escolher a família" style="padding-top:14px"></div>
+  <div id="famPg"></div>
+ </div>
+</section>
 <section class="view" id="v-guia" hidden>
  <div class="wrap">
   <div class="ph"><h2>Guia do app</h2><p>O que dá pra fazer aqui. Ninguém precisa usar tudo: veja o que ajuda a sua família.</p></div>
@@ -1019,7 +1026,7 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .side .mais .inv{width:100%;margin:6px 0 0}
 .side .mais summary:focus-visible,.side .sosl:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .side .brand{padding:14px 14px 6px}.side .brand b{font-size:15.5px;white-space:nowrap}.side .brand span{white-space:nowrap}
-.side nav a{min-height:40px}.side h5{margin:13px 12px 5px}
+.side nav a{min-height:38px}.side h5{margin:10px 12px 4px}
 
 /* ---------- escala por dia ---------- */
 .esc{overflow:visible}
@@ -1183,11 +1190,25 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 @media(min-width:900px){.cvfoto{max-width:720px}}
 .cvcar{float:right;width:108px;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;border-radius:16px;margin:-6px -6px 8px 12px;border:2.5px solid #fffdf6;box-shadow:0 3px 0 rgba(150,105,40,.22)}.cv::after{content:"";display:block;clear:both}
 .famc{overflow:hidden}.famcar{display:block;width:calc(100% + 36px);max-width:none;margin:-18px -18px 14px;aspect-ratio:16/9;object-fit:cover;object-position:50% 35%}
+
+/* ---------- página da família ---------- */
+.fpgh{position:relative;margin-top:10px;border-radius:var(--r);overflow:hidden;border:3px solid #fffdf6;box-shadow:0 4px 0 rgba(150,105,40,.22),0 16px 22px -14px rgba(150,105,40,.6);background:linear-gradient(150deg,#3aa6e6,#17a9bd)}
+.fpgh.sem{min-height:150px}
+.fpgcar{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 30%}
+.fpgt{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 12px;color:#fff;background:linear-gradient(rgba(10,40,70,0),rgba(10,40,70,.78))}
+.fpgt span{font:400 18px/1 var(--script);color:#ffe08a}.fpgt h2{font-size:clamp(26px,7vw,34px);line-height:1.05;color:#fff;margin-top:2px;text-shadow:0 2px 0 rgba(8,40,70,.35)}
+.fpgg{display:grid;gap:14px;margin-top:14px}@media(min-width:860px){.fpgg{grid-template-columns:1fr 1fr}.fpgh{max-width:720px}}
+.fpgb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fpgl{display:grid;gap:8px;margin-top:10px}.fpgl div{display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 12px;border-radius:14px;background:var(--chip)}
+.fpgl b{font-weight:800;font-size:14px}.fpgl span{font-size:14px;line-height:1.35}.fpgl .hoje{outline:2px solid var(--coral)}
+.fpgp{margin-top:10px;display:grid;gap:6px}.fpgp div{height:10px;border-radius:99px;background:var(--chip);overflow:hidden}.fpgp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sea),#2f9a62)}
+.fpgp span{font-size:13px;font-weight:700;color:var(--mute)}
+.famc .fpgb{margin-top:12px}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=6505e9e8"></script>
-<script src="app.js?v=66898ca0"></script>
+<script src="guia.js?v=64cf724d"></script>
+<script src="app.js?v=c278b680"></script>
 <script src="boot.js?v=d8e9832c"></script>
 </body>
 </html>

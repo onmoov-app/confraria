@@ -67,6 +67,10 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
   turma: { nome: 'Quem vai', passos: [
    { go: ['turma'], sel: '#mturma', t: 'A turma', x: 'Quatro famílias, quinze pessoas. Toque em alguém para escolher a foto.' },
    { sel: '#fonesTurma', t: 'Telefones', x: 'Cadastre o seu número. Os outros ligam ou chamam no WhatsApp com um toque.' }] },
+  familia: { nome: 'Minha família', passos: [
+   { go: ['familia'], sel: '#famSel', t: 'Escolha a família', x: 'A página abre na sua família. Toque em outra para ver o resumo dela.' },
+   { sel: '#famPg .fpgh', t: 'A família', x: 'Cada família tem o seu carro na caricatura da turma.' },
+   { sel: '#famPg .fpgg', t: 'Tudo em um lugar', x: 'Quem são, viagem, quartos, contas, checklist, escala e telefones, com atalho para cada tela.' }] },
   sos: { nome: 'Emergência', passos: [
    { go: ['sos'], sel: '#v-sos .card:nth-of-type(2)', t: 'Telefones de emergência', x: 'SAMU, bombeiros e polícia a um toque.' },
    { sel: '#v-sos .card:nth-of-type(3)', t: 'Pronto-socorro', x: 'O endereço, a rota e as farmácias do Coroados.' },
@@ -82,6 +86,7 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
   ['clima', 'A previsão de cada dia da viagem e as condições do mar.', '#i-w-parcial', 'clima', ''],
   ['fotos', 'O mural da turma. Cada um envia as suas.', 'fotos', 'fotos', ''],
   ['amigo', 'Sorteio, desejos, pistas, palpites e a revelação na ceia.', 'amigo', 'amigo', 'sorteio'],
+  ['familia', 'O resumo de tudo que é da sua família, em uma página.', '#i-users', 'familia', ''],
   ['turma', 'As quatro famílias, as fotos e os telefones de todos.', '#i-heart', 'turma', ''],
   ['sos', 'Telefones, pronto-socorro e o que fazer na hora.', '#i-cross', 'sos', '']
  ];
