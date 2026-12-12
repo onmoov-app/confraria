@@ -584,7 +584,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="agora" id="agora"></div>
   <div class="card avs"><div class="k"><svg class="ic"><use href="#i-flag"/></svg>Avisos da turma</div><div id="avList"></div><form class="vts" id="avForm"><input class="inp" id="avIn" maxlength="140" placeholder="Escrever um aviso para todos" aria-label="Escrever um aviso para todos"><button class="btn" aria-label="Enviar aviso">Enviar</button></form></div>
   <div class="card" id="todayCard"></div>
-  <div class="tiles" id="tiles"></div>
+  <div class="tiles" id="tiles" data-v="b"></div>
   <button class="card tstrip" data-go="turma" id="tstrip"></button>
   <p class="small muted" style="text-align:center" id="syncPill"></p>
  </div>
@@ -898,24 +898,25 @@ h3{font-size:20px}
 .ag>.ic{color:var(--coral)}.ag .go{color:var(--sea)}
 #todayCard{position:relative;padding-top:32px;overflow:hidden}
 #todayCard::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,var(--coral) 0 18px,#fff3dc 18px 36px);-webkit-mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat;mask:radial-gradient(circle at 9px 0,#000 8.6px,transparent 9.2px) 0 7px/18px 9px repeat-x,linear-gradient(#000,#000) 0 0/100% 7px no-repeat}
-/* atalhos: boias redondas */
+/* atalhos (três estilos: data-v="a" medalhão, "b" ícone de app, "c" cartão com informação) */
 .tiles{grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:6px 0 2px}
 .tl2{align-items:center;text-align:center;gap:8px;padding:0;background:transparent;border:0;box-shadow:none;border-radius:20px}
-.tl2:active{transform:scale(.94)}
-.tic{width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 5px 0 rgba(150,105,40,.28),0 14px 22px -12px rgba(150,105,40,.7);position:relative}
-.tic::after{content:"";position:absolute;left:9px;top:7px;width:18px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);transform:rotate(-28deg)}
-.tic .ic{width:26px;height:26px;stroke-width:2}
+.tl2:active{transform:scale(.95)}
+.tic{display:grid;place-items:center;width:64px;height:64px;position:relative;background:linear-gradient(155deg,var(--g1),var(--g2))!important}
+.tic svg{width:36px;height:36px;display:block;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.12))}
 .tl2 b{font-size:13px;line-height:1.2;font-weight:800}
 .tl2 span span{display:none}
-.tiles .tl2:nth-child(1) .tic{background:linear-gradient(160deg,#35c0a0,#12a08a)!important}
-.tiles .tl2:nth-child(2) .tic{background:linear-gradient(160deg,#4fb0f0,#2f8fe0)!important}
-.tiles .tl2:nth-child(3) .tic{background:linear-gradient(160deg,#ff7d5a,#ee5a3a)!important}
-.tiles .tl2:nth-child(4) .tic{background:linear-gradient(160deg,#25bccb,#0e97a8)!important}
-.tiles .tl2:nth-child(5) .tic{background:linear-gradient(160deg,#ff9ab3,#f06a8e)!important}
-.tiles .tl2:nth-child(6) .tic{background:linear-gradient(160deg,#ffd24d,#f7a81b)!important}
-.tiles .tl2:nth-child(7) .tic{background:linear-gradient(160deg,#9bd35a,#5fae3a)!important}
-.tiles .tl2:nth-child(8) .tic{background:linear-gradient(160deg,#ffa25e,#f27c2b)!important}
-@media(min-width:720px){.tiles{grid-template-columns:repeat(8,1fr)}.tic{width:70px;height:70px}}
+.tiles[data-v="a"] .tic{border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),inset 0 -8px 14px -6px rgba(0,0,0,.16),0 9px 16px -8px var(--c),0 0 0 3px #fff}
+.tiles[data-v="b"] .tic{border-radius:22px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -8px 14px -6px rgba(0,0,0,.16),0 9px 16px -8px var(--c)}
+.tiles[data-v="b"] .tic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 46%)}
+.tiles[data-v="c"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}
+.tiles[data-v="c"] .tl2{flex-direction:row;gap:11px;text-align:left;padding:10px 12px 10px 10px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 3px 0 rgba(150,105,40,.14)}
+.tiles[data-v="c"] .tic{flex:none;width:46px;height:46px;border-radius:15px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 10px -6px var(--c)}
+.tiles[data-v="c"] .tic svg{width:28px;height:28px}
+.tiles[data-v="c"] .tl2>span:last-child{min-width:0;display:grid;gap:1px}
+.tiles[data-v="c"] .tl2 b{font-size:14.5px}
+.tiles[data-v="c"] .tl2 span span{display:block;font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(8,1fr)}.tiles[data-v="c"]{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles:not([data-v="c"]) .tic{width:70px;height:70px}}
 .tstrip{border-radius:99px;padding:10px 16px 10px 12px}
 .tstrip b{font-family:var(--disp);font-size:17px}
 .av{border:2px solid #fff;box-shadow:0 2px 5px rgba(150,105,40,.35)}
@@ -1082,7 +1083,7 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="app.js?v=6db5a539"></script>
+<script src="app.js?v=73118fbf"></script>
 <script src="boot.js?v=d8e9832c"></script>
 </body>
 </html>
