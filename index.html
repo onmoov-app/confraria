@@ -941,9 +941,21 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .mlab{position:relative;z-index:1;margin-top:9px;padding:4px 12px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);font:800 13px/1.2 var(--disp);color:var(--ink);white-space:nowrap;transform:rotate(-2deg)}
 .mfam:nth-child(even) .mlab{transform:rotate(1.5deg)}
 @media (min-width:760px){.mgrid{grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 18px 24px}.mtop{padding:20px 26px 44px}.mtit b{font-size:38px}.mtit em{font-size:28px}.msub{font-size:13.5px}.msun{right:30px;top:18px;width:54px;height:54px}}
+
+/* ---------- trocar foto ---------- */
+.facenow{display:flex;align-items:center;gap:14px;margin:12px 0 10px}
+.facenow .av.lg{width:76px;height:76px;font-size:25px}
+.facenow .row{margin:0;flex-wrap:wrap}
+.faceold{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:10px}
+.faceold summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--deep2)}
+.cropbox{display:grid;place-items:center;margin:14px 0 10px}
+.cropbox canvas{width:min(280px,70vw);height:auto;aspect-ratio:1;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--sea),0 8px 22px rgba(150,105,40,.3);touch-action:none;cursor:grab;background:#fff}
+.cropbox canvas:active{cursor:grabbing}
+.cropz{display:block;width:min(280px,70vw);margin:0 auto 14px;accent-color:var(--coral)}
+.whofoto{margin-top:12px;width:100%;justify-content:center}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
-<script src="app.js?v=8e4b02e1"></script>
+<script src="app.js?v=a16434e3"></script>
 <script src="boot.js?v=1f6b5186"></script>
 </body>
 </html>

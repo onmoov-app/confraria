@@ -102,7 +102,8 @@ function syncTxt() { const p = $('#syncPill'); p.textContent = !online ? `Sem co
 /* ---------- quem é você ---------- */
 function openWho(first) {
  const opts = PEOPLE.filter(p => p.k === 'a' || p.k === 't');
- openSheet(`<h3>${first ? 'Bem-vindo à Confraria!' : 'Quem está usando?'}</h3><p class="muted" style="margin:0">Escolha seu nome. O app usa isso para o checklist da sua família, a sua viagem, as contas e o amigo secreto.</p><div class="who-grid">${opts.map(p => `<button aria-pressed="${p.n === ME}" data-n="${esc(p.n)}">${av(p.n, 'md')}<span>${esc(p.n)}<span>${esc(famName(p.f))}</span></span></button>`).join('')}</div>`, el => {
+ openSheet(`<h3>${first ? 'Bem-vindo à Confraria!' : 'Quem está usando?'}</h3><p class="muted" style="margin:0">Escolha seu nome. O app usa isso para o checklist da sua família, a sua viagem, as contas e o amigo secreto.</p><div class="who-grid">${opts.map(p => `<button aria-pressed="${p.n === ME}" data-n="${esc(p.n)}">${av(p.n, 'md')}<span>${esc(p.n)}<span>${esc(famName(p.f))}</span></span></button>`).join('')}</div>${ME ? `<button class="btn ghost whofoto" id="whoFoto">${ic('camera')}Trocar minha foto</button>` : ''}`, el => {
+  const wf = el.querySelector('#whoFoto'); wf && wf.addEventListener('click', () => openFace(ME));
   el.querySelector('.who-grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ME = b.dataset.n; LS.set('me', ME); closeSheet(); renderAll(); toast('Oi, ' + ME.split(' ')[0] + '!') })
  })
 }
@@ -274,15 +275,36 @@ function renderTurma() {
  $('#tstrip').innerHTML = `<span class="faces">${withFace.concat(rest).slice(0, 6).map(p => av(p.n)).join('')}</span><span><b>Quem vai</b><span>4 famílias, ${PEOPLE.length} pessoas</span></span><svg class="ic" style="color:var(--mute)"><use href="#i-chev"/></svg>`;
 }
 function openFace(n) {
- const k = slug(n); const cur = ((S.config.rostos || {}).m || {})[k] ?? DEF_FACE[k] ?? '';
- openSheet(`<h3>Foto de ${esc(n.replace(/ \(.*\)/, ''))}</h3><p class="muted small">Toque no rosto certo. Recortei estes das fotos da turma; a escolha vale para todo o app e para todo mundo.</p><div class="facegrid">${FACES.map(f => `<button data-f="${f}" aria-pressed="${cur === f}" aria-label="Rosto ${f.slice(1)}"><img src="${BASE}faces/${f}.jpg" alt="" loading="lazy"></button>`).join('')}</div><div class="row">${assets ? `<label class="btn ghost sm">${ic('camera')}Enviar outra foto<input type="file" id="faceUp" accept="image/*" hidden></label>` : ''}<button class="btn ghost sm" id="faceNo">Sem foto</button></div>`, el => {
-  const set = async v => { await patch('config', 'rostos', { m: { [k]: v } }); closeSheet(); toast(v ? 'Foto atualizada' : 'Foto removida') };
+ const k = slug(n), nome = n.replace(/ \(.*\)/, ''); const cur = ((S.config.rostos || {}).m || {})[k] ?? DEF_FACE[k] ?? '';
+ const set = async v => { await patch('config', 'rostos', { m: { [k]: v } }); closeSheet(); toast(v ? 'Foto atualizada' : 'Foto removida') };
+ const falha = er => toast(er && er.code === 'unsupported_type' ? (er.message || 'Tipo de arquivo não aceito') : er && er.code === 'rede' ? 'Sem conexão para enviar a foto' : 'Não foi possível enviar a foto');
+ /* enquadrar: arrastar para posicionar, barra para aproximar; o que aparece no círculo é o que vai */
+ const enquadrar = img => {
+  const W = img.naturalWidth, H = img.naturalHeight, lado0 = Math.min(W, H); let z = 1, cx = W / 2, cy = H > W ? Math.max(lado0 / 2, H * .42) : H / 2;
+  openSheet(`<h3>Enquadre o rosto</h3><p class="muted small">Arraste a foto para centralizar e use a barra para aproximar.</p><div class="cropbox"><canvas id="cropCv" width="320" height="320" aria-label="Prévia da foto de ${esc(nome)}"></canvas></div><input type="range" class="cropz" id="cropZ" min="1" max="5" step="0.01" value="1" aria-label="Aproximar"><div class="row"><button class="btn coral" id="cropOk">Usar esta foto</button><button class="btn ghost" id="cropNo">Cancelar</button></div>`, el => {
+   const cv = el.querySelector('#cropCv'), g = cv.getContext('2d');
+   const draw = () => { const lado = lado0 / z; cx = Math.min(W - lado / 2, Math.max(lado / 2, cx)); cy = Math.min(H - lado / 2, Math.max(lado / 2, cy)); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(img, cx - lado / 2, cy - lado / 2, lado, lado, 0, 0, 320, 320) };
+   draw();
+   let ult = null;
+   cv.addEventListener('pointerdown', e => { ult = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId) });
+   cv.addEventListener('pointermove', e => { if (!ult) return; const f = (lado0 / z) / cv.getBoundingClientRect().width; cx -= (e.clientX - ult[0]) * f; cy -= (e.clientY - ult[1]) * f; ult = [e.clientX, e.clientY]; draw() });
+   const solta = () => { ult = null }; cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+   const zr = el.querySelector('#cropZ'); zr.addEventListener('input', () => { z = +zr.value; draw() });
+   cv.addEventListener('wheel', e => { e.preventDefault(); z = Math.min(5, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); zr.value = z; draw() }, { passive: false });
+   el.querySelector('#cropNo').addEventListener('click', () => openFace(n));
+   el.querySelector('#cropOk').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Enviando…';
+    try { const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .88)); const x = await assets.upload(blob); await set('b:' + x.id) } catch (er) { b.disabled = false; b.textContent = 'Usar esta foto'; falha(er) }
+   });
+  });
+ };
+ openSheet(`<h3>Foto de ${esc(nome)}</h3><div class="facenow">${av(n, 'lg')}<div class="row">${assets ? `<label class="btn coral sm">${ic('camera')}Enviar foto<input type="file" id="faceUp" accept="image/*" hidden></label>` : ''}${cur ? '<button class="btn ghost sm" id="faceNo">Tirar a foto</button>' : ''}</div></div><p class="muted small">Escolha uma foto do aparelho e enquadre o rosto. Ela vale para o app todo e para todo mundo.</p><details class="faceold"><summary>Usar um recorte das fotos antigas da turma</summary><div class="facegrid">${FACES.map(f => `<button data-f="${f}" aria-pressed="${cur === f}" aria-label="Rosto ${f.slice(1)}"><img src="${BASE}faces/${f}.jpg" alt="" loading="lazy"></button>`).join('')}</div></details>`, el => {
   el.querySelector('.facegrid').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) set(b.dataset.f) });
-  el.querySelector('#faceNo').addEventListener('click', () => set(''));
+  const no = el.querySelector('#faceNo'); no && no.addEventListener('click', () => set(''));
   const up = el.querySelector('#faceUp'); up && up.addEventListener('change', async e => {
    const f = e.target.files[0]; if (!f) return;
-   try { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f) }); const sd = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(img, (img.width - sd) / 2, (img.height - sd) * .3, sd, sd, 0, 0, 320, 320); const blob = await new Promise(r2 => c.toBlob(r2, 'image/jpeg', .85)); const x = await assets.upload(blob); set('b:' + x.id) }
-   catch (er) { toast(er && er.code === 'unsupported_type' ? (er.message || 'Tipo de arquivo não aceito') : 'Não foi possível enviar a foto') }
+   try { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f) }); enquadrar(img) }
+   catch (er) { toast('Não foi possível abrir essa foto. Tente outra, em JPG ou PNG.') }
   });
  });
 }
