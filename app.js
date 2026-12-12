@@ -458,15 +458,28 @@ function fillTrip() {
  renderTripOut();
 }
 function renderStops(v) { $('#tStops').innerHTML = D.STOPS.filter(s => !s.route || s.route === v.route).map(s => { const m = (v.stops || {})[s.id]; return `<label data-id="${s.id}"><input type="checkbox" ${m > 0 ? 'checked' : ''}><span>${esc(s.n)}</span><input type="number" min="5" max="240" step="5" value="${m > 0 ? m : s.min}" aria-label="Minutos em ${esc(s.n)}"></label>` }).join('') }
+function pedagioDe(v) { const P = D.PEDAGIO; if (v.ori === 'OUT') return 0; const lit = P[v.route] || P.garuva; return Math.round(((v.ori === 'CWB' ? 0 : P.planalto) + (v.ori === 'PVI' ? P.PVI : 0) + lit) * 100) / 100 }
+function renderCusto(v, r, b) {
+ const c = LS.get('custo', {}), num = (x, d) => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) && n > 0 ? n : d };
+ const kml = num(c.kml, D.COMB.kml), litro = num(c.litro, D.COMB.litro), auto = pedagioDe(v), ped = c.ped === '' || c.ped == null ? auto : Math.max(0, parseFloat(String(c.ped).replace(',', '.')) || 0);
+ const km = (r.km || 0) + (b.km || 0), comb = km / kml * litro, pedT = ped * 2;
+ const set = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = val };
+ set('#cKml', String(kml).replace('.', ',')); set('#cLitro', litro.toFixed(2).replace('.', ',')); set('#cPed', ped.toFixed(2).replace('.', ','));
+ $('#tCusto').innerHTML = km ? `<div class="stat" style="margin:4px 0 10px"><div><span>Combustível</span><b>${brl(comb)}</b></div><div><span>Pedágio</span><b>${brl(pedT)}</b></div><div><span>Ida e volta</span><b>${brl(comb + pedT)}</b></div></div><p class="small muted" style="margin:0 0 10px">${km} km no total, ${String(Math.round(km / kml)).replace('.', ',')} litros. Pedágio de ${brl(ped)} por sentido${c.ped === '' || c.ped == null ? ', estimado para carro sem tag' : ', valor que você informou'}.</p>` : `<p class="small muted" style="margin:4px 0 10px">Para outra cidade o app não sabe a distância. Informe o pedágio do seu trecho e use o Maps para a quilometragem.</p>`;
+ $('#cPedAuto').hidden = c.ped === '' || c.ped == null;
+}
 function renderTripOut() {
  const v = readTrip(); tripForm = v; const r = tripCalc(v, false), b = tripCalc(v, true); const f = myFam();
  const arr = r.end; const early = spDay(arr) === '2026-12-18' && hm(arr) < '15:00';
  $('#tOut').innerHTML = `<div class="stat" style="margin:4px 0 8px"><div><span>Saída</span><b>${hm(r.start)}</b></div><div><span>Chegada</span><b>${hm(r.end)}</b></div><div><span>Estrada</span><b>${r.km ? r.km + ' km' : '—'}</b></div></div>${legsHtml(r)}${early ? `<div class="warn">Vocês chegam às ${hm(arr)}, antes do check-in das 15h. Dá para almoçar com calma no caminho ou ir direto para a areia.</div>` : ''}`;
  $('#vOut').innerHTML = `<div class="stat" style="margin:4px 0 8px"><div><span>Saída</span><b>${dmy(b.start)} ${hm(b.start)}</b></div><div><span>Em casa</span><b>${hm(b.end)}</b></div></div>${legsHtml(b)}`;
  $('#tMaps').href = r.maps; $('#vMaps').href = b.maps;
+ renderCusto(v, r, b);
  const st = (S.viagem[f] || {}).status; $('#tStatus').textContent = st ? (st === 'estrada' ? 'Na estrada desde ' : 'Chegaram às ') + hm(new Date(S.viagem[f].statusTs)) : '';
 }
 $('#v-roteiro').addEventListener('input', e => { if (e.target.closest('.trip')) { $('#tOutBox').hidden = $('#tOri').value !== 'OUT'; renderTripOut() } });
+$('#custoBox').addEventListener('input', e => { const c = LS.get('custo', {}); LS.set('custo', { kml: $('#cKml').value, litro: $('#cLitro').value, ped: e.target.id === 'cPed' ? $('#cPed').value : (c.ped == null ? '' : c.ped) }) });
+$('#cPedAuto').addEventListener('click', () => { const c = LS.get('custo', {}); LS.set('custo', { ...c, ped: '' }); $('#cPed').blur(); renderTripOut() });
 $('#tRoute').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#tRoute button').forEach(x => x.classList.toggle('on', x === b)); const v = readTrip(); renderStops(v); renderTripOut() });
 $('#tStops').addEventListener('change', renderTripOut);
 $('#tSave').addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } const v = readTrip(); const old = S.viagem[f] || {}; await save('viagem', f, { ...v, status: old.status || '', statusTs: old.statusTs || 0, autor: ME, ts: Date.now() }); toast('Viagem salva. O comboio já vê.'); window.som && window.som('motor') });
@@ -673,7 +686,7 @@ function openExpense(ex) {
 $('#cpRes').addEventListener('click', () => { const fs = turma().familias, { B, total } = calc(), tr = transfers(B, fs); const ml = { pessoa: 'por pessoa (criança conta ½)', adulto: 'por adulto', familia: 'por família' }[turma().modo]; copy(`*Coroados 2026: acerto da Confraria*\nTotal: ${brl(total)} (${list('despesas').length} lançamentos) · divisão ${ml}\n\n` + fs.map(f => `${f.nome}: pagou ${brl(B[f.id].pago)}, parte ${brl(B[f.id].deve)}`).join('\n') + '\n\n*Pix para acertar:*\n' + (tr.length ? tr.map(t => `${famName(t[0])} → ${famName(t[1])}: ${brl(t[2])}${(famById(t[1]) || {}).pix ? ' (Pix: ' + famById(t[1]).pix + ')' : ''}`).join('\n') : 'Ninguém deve nada.')) });
 $('#cpCsv').addEventListener('click', () => { const fs = turma().familias; const rows = [['Data', 'Descrição', 'Categoria', 'Valor', 'Pagou', ...fs.map(f => 'Parte ' + f.nome)]]; list('despesas').sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(e => { const sh = shares(e, fs); rows.push([e.data || '', e.desc, catOf(e.cat)[1], String(e.valor).replace('.', ','), famName(e.pagou), ...fs.map(f => (sh[f.id] || 0).toFixed(2).replace('.', ','))]) }); copy(rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n')) });
 on('despesas', () => { renderContas(); renderAgora() }); on('acertos', renderContas);
-on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderAgora(); renderMe(); fillCasa() });
+on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderAgora(); renderQuartos(); renderFones(); renderAvisos(); renderMe(); fillCasa() });
 
 /* ---------- confete ---------- */
 function confetti(n = 140, s) { window.som && window.som(s || (n > 100 ? 'festa' : 'boa')); if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
@@ -817,6 +830,55 @@ $('#menu').addEventListener('submit', e => {
  const id = uid('s'); patch('config', 'cardapio', { s: { [id]: { k, t, por: ME, ts: Date.now() } }, v: { [slug(ME)]: { [k]: 's_' + id } } }); window.som && window.som('tic'); toast('Sugestão incluída, com o seu voto');
 });
 renderMenu();
+
+/* ---------- quartos ---------- */
+const QSALA = 'sala', nomeCurto = n => { const x = String(n || '').replace(/ \(.*\)/, ''); return /^(Maria|Anne) /.test(x) ? x : x.split(' ')[0] };
+function quartoDe(n) { const cq = S.config.quartos || {}, v = (cq.p || {})[slug(n)]; if (v && (v === QSALA || D.QUARTOS.some(q => q[0] === v))) return v; const pe = D.PEOPLE.find(x => x.n === n), i = turma().familias.findIndex(f => f.id === (pe || {}).f); return (D.QUARTOS[Math.max(0, i) % D.QUARTOS.length] || D.QUARTOS[0])[0] }
+const quartoInfo = id => { const r = ((S.config.quartos || {}).r || {})[id] || {}; return { n: r.n || (D.QUARTOS.find(q => q[0] === id) || [, 'Sala ou colchão extra'])[1], c: r.c || '' } };
+function renderQuartos() {
+ const ids = D.QUARTOS.map(q => q[0]).concat(D.PEOPLE.some(p => quartoDe(p.n) === QSALA) ? [QSALA] : []);
+ $('#quartos').innerHTML = ids.map(id => { const q = quartoInfo(id), ps = D.PEOPLE.filter(p => quartoDe(p.n) === id); return `<div class="qrt"><button class="qh" data-q="${id}" aria-label="Editar ${esc(q.n)}"><b>${esc(q.n)}</b><span>${esc(q.c || (id === QSALA ? 'Para quem não coube nos quartos' : 'Toque para descrever as camas'))}</span><em>${ps.length} ${ps.length === 1 ? 'pessoa' : 'pessoas'}</em></button><div class="qp">${ps.map(p => `<button data-qp="${esc(p.n)}">${av(p.n)}${esc(nomeCurto(p.n))}</button>`).join('') || '<span class="small muted">Ninguém aqui ainda.</span>'}</div></div>` }).join('');
+}
+$('#quartos').addEventListener('click', e => {
+ const h = e.target.closest('[data-q]'), pb = e.target.closest('[data-qp]');
+ if (pb) { const n = pb.dataset.qp, cur = quartoDe(n); openSheet(`<p class="k">${ic('key')}Quartos</p><h3>Onde dorme ${esc(n.replace(/ \(.*\)/, ''))}?</h3><div class="escpick" style="margin-top:12px">${D.QUARTOS.map(q => q[0]).concat([QSALA]).map(id => `<button data-f="${id}" class="${id === cur ? 'on' : ''}">${esc(quartoInfo(id).n)}</button>`).join('')}</div>`, el => el.querySelector('.escpick').addEventListener('click', ev => { const x = ev.target.closest('button'); if (!x) return; closeSheet(); if (x.dataset.f === cur) return; patch('config', 'quartos', { p: { [slug(n)]: x.dataset.f } }); window.som && window.som('tic'); toast('Quarto trocado', () => patch('config', 'quartos', { p: { [slug(n)]: cur } })) })); return }
+ if (h && h.dataset.q !== QSALA) { const id = h.dataset.q, q = quartoInfo(id); openSheet(`<p class="k">${ic('key')}Quartos</p><h3>${esc(q.n)}</h3><form id="qForm" style="margin-top:10px"><label class="lb" for="qN">Nome do quarto</label><input class="inp" id="qN" maxlength="30" value="${esc(q.n)}"><label class="lb" for="qC">Camas</label><input class="inp" id="qC" maxlength="60" placeholder="Ex.: 1 de casal, 1 beliche e berço" value="${esc(q.c)}"><button class="btn" style="width:100%;margin-top:12px">Salvar</button></form>`, el => el.querySelector('#qForm').addEventListener('submit', ev => { ev.preventDefault(); patch('config', 'quartos', { r: { [id]: { n: el.querySelector('#qN').value.trim().slice(0, 30), c: el.querySelector('#qC').value.trim().slice(0, 60) } } }); closeSheet() })) }
+});
+function quartosTudo(novo, msg) { const antes = {}; D.PEOPLE.forEach(p => antes[slug(p.n)] = ((S.config.quartos || {}).p || {})[slug(p.n)] || ''); patch('config', 'quartos', { p: novo }); toast(msg, () => patch('config', 'quartos', { p: antes })) }
+$('#qSort').addEventListener('click', () => { const fs = turma().familias.map(f => f.id), qs = D.QUARTOS.map(q => q[0]); for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[qs[i], qs[j]] = [qs[j], qs[i]] } const m = {}; D.PEOPLE.forEach(p => m[slug(p.n)] = qs[Math.max(0, fs.indexOf(p.f)) % qs.length]); quartosTudo(m, 'Quartos sorteados entre as famílias'); confetti(40, 'boa') });
+$('#qReset').addEventListener('click', () => { const m = {}; D.PEOPLE.forEach(p => m[slug(p.n)] = ''); quartosTudo(m, 'Quartos voltaram à sugestão') });
+
+/* ---------- telefones da turma ---------- */
+const foneLimpo = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; return d.length === 12 || d.length === 13 ? d : '' };
+const foneBonito = d => d ? `(${d.slice(2, 4)}) ${d.slice(4, d.length - 4)}-${d.slice(-4)}` : '';
+function renderFones() {
+ const fo = S.config.fones || {}, gente = D.PEOPLE.filter(p => p.k === 'a' || p.k === 't');
+ const html = `<div class="k">${ic('users')}Telefones da turma</div><h3>Ligar ou chamar no WhatsApp</h3><p class="small muted" style="margin:2px 0 8px">Cada um coloca o seu. Os números ficam só no app da turma.</p><div class="fones">${gente.map(p => { const d = foneLimpo(fo[slug(p.n)]); return `<div class="fn">${av(p.n)}<span><b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${d ? foneBonito(d) : 'sem número'}</span></span><div class="fa">${d ? `<a class="btn ghost sm" href="tel:+${d}" aria-label="Ligar para ${esc(p.n)}">Ligar</a><a class="btn sm" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.n)}">WhatsApp</a>` : ''}<button class="btn ghost sm" data-fone="${esc(p.n)}" aria-label="${d ? 'Editar' : 'Adicionar'} telefone de ${esc(p.n)}">${d ? ic('edit') : 'Adicionar'}</button></div></div>` }).join('')}</div>`;
+ ['#fonesSos', '#fonesTurma'].forEach(id => { const el = $(id); if (el) el.innerHTML = html });
+}
+document.addEventListener('click', e => {
+ const b = e.target.closest('[data-fone]'); if (!b) return; const n = b.dataset.fone, cur = foneLimpo((S.config.fones || {})[slug(n)]);
+ openSheet(`<p class="k">${ic('users')}Telefones da turma</p><h3>${esc(n.replace(/ \(.*\)/, ''))}</h3><form id="fnForm" style="margin-top:10px"><label class="lb" for="fnIn">Celular com DDD</label><input class="inp" id="fnIn" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(44) 99999-9999" value="${cur ? foneBonito(cur) : ''}"><p class="small muted" id="fnMsg" style="margin:6px 0 0"></p><button class="btn" style="width:100%;margin-top:12px">Salvar</button>${cur ? '<button type="button" class="btn ghost" id="fnDel" style="width:100%;margin-top:8px">Tirar o número</button>' : ''}</form>`, el => {
+  el.querySelector('#fnForm').addEventListener('submit', ev => { ev.preventDefault(); const d = foneLimpo(el.querySelector('#fnIn').value); if (!d) { el.querySelector('#fnMsg').textContent = 'Confira o número: DDD mais 8 ou 9 dígitos.'; return } patch('config', 'fones', { [slug(n)]: d }); closeSheet(); toast('Telefone salvo') });
+  const dl = el.querySelector('#fnDel'); dl && dl.addEventListener('click', () => { patch('config', 'fones', { [slug(n)]: '' }); closeSheet(); toast('Número tirado', () => patch('config', 'fones', { [slug(n)]: cur })) });
+ });
+});
+
+/* ---------- avisos da turma ---------- */
+let avVisto = LS.get('avVisto', 0), avPronto = false, avTocado = 0;
+const avLista = () => Object.entries((S.config.avisos || {}).a || {}).filter(([, v]) => v && v.t && v.ts).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.ts - a.ts).slice(0, 30);
+function avQuando(ts) { const m = Math.round((Date.now() - ts) / 6e4), d = new Date(ts); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : spDay(d) === spDay() ? `hoje ${hm(d)}` : `${dmy(d)} ${hm(d)}` }
+function renderAvisos() {
+ const L = avLista(), linha = a => `<div class="av1 ${a.ts > avVisto && a.por !== ME ? 'novo' : ''}">${av(a.por || '?')}<span><b>${esc((a.por || 'Alguém').replace(/ \(.*\)/, '').split(' ')[0])}<i>${avQuando(a.ts)}</i></b><span>${esc(a.t)}</span></span>${a.por === ME ? `<button class="del" data-avx="${esc(a.id)}" aria-label="Apagar aviso">${ic('x')}</button>` : ''}</div>`;
+ $('#avList').innerHTML = L.length ? L.slice(0, 3).map(linha).join('') + (L.length > 3 ? `<details class="avmais"><summary>Ver anteriores (${L.length - 3})</summary>${L.slice(3).map(linha).join('')}</details>` : '') : '<p class="small muted" style="margin:0 0 10px">Nenhum aviso ainda. Use para recados curtos do dia: horário de saída, o que faltou, onde a turma está.</p>';
+ const novo = L.find(a => a.ts > avVisto && a.por !== ME);
+ if (novo && avPronto && firstPull && novo.ts > avTocado) { avTocado = novo.ts; toast(`${(novo.por || 'Aviso').replace(/ \(.*\)/, '').split(' ')[0]}: ${novo.t}`); window.som && window.som('ding') }
+ if (L.length && curView === 'inicio' && avPronto) { avVisto = Math.max(avVisto, L[0].ts); LS.set('avVisto', avVisto) }
+}
+$('#avForm').addEventListener('submit', e => { e.preventDefault(); if (!ME) { openWho(); return } const i = $('#avIn'), t = i.value.trim().slice(0, 140); if (!t) return; const ts = Date.now(); avVisto = ts; LS.set('avVisto', ts); patch('config', 'avisos', { a: { [uid('v')]: { t, por: ME, ts } } }); i.value = ''; window.som && window.som('tic') });
+$('#avList').addEventListener('click', e => { const b = e.target.closest('[data-avx]'); if (!b) return; const id = b.dataset.avx, old = ((S.config.avisos || {}).a || {})[id]; patch('config', 'avisos', { a: { [id]: { t: '' } } }); toast('Aviso apagado', () => patch('config', 'avisos', { a: { [id]: { t: old.t } } })) });
+setTimeout(() => { avPronto = true; renderAvisos() }, 6000);
+renderQuartos(); renderFones(); renderAvisos();
 
 /* ---------- dia de chuva ---------- */
 function renderChuva() {
