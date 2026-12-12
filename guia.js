@@ -50,7 +50,9 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
    { sel: '#xlist', t: 'Lugares', x: 'Cada lugar tem horário, distância, rota e as notas da turma.' }] },
   clima: { nome: 'Tempo', passos: [
    { go: ['clima'], sel: '#wxNow', t: 'Agora', x: 'O tempo em Coroados neste momento.' },
-   { sel: '#wxDays', t: 'Dias da viagem', x: 'A previsão de cada dia. Longe da data ela ainda é tendência.' },
+   { sel: '#wxDays', t: 'Dias da viagem', x: 'Toque num dia para ver a previsão dele. Longe da data ela ainda é tendência.' },
+   { sel: '#wxDet .wxh', opt: 1, t: 'Hora a hora', x: 'Toque numa hora para ver chuva, vento, UV, umidade e radiação solar naquele momento.' },
+   { sel: '#wxDet .wxc', opt: 1, t: 'Gráficos do dia', x: 'Chuva, vento, sol e temperatura ao longo do dia. Deslize o dedo no gráfico para mudar a hora.' },
    { sel: cartao('#seaT'), t: 'Mar e praia', x: 'A temperatura da água e as condições do mar.' }] },
   fotos: { nome: 'Fotos', passos: [
    { go: ['fotos'], sel: '#upLbl', t: 'Adicionar fotos', x: 'Envie fotos do celular para o mural da turma.' },

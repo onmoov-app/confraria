@@ -131,7 +131,7 @@ function tick() {
 /* ---------- sol e lua ---------- */
 function sunTimes(day) { const rad = Math.PI / 180, lat = D.HOUSE.lat, lw = -D.HOUSE.lon; const t = Date.parse(day + 'T12:00:00-03:00'); const Jd = t / 864e5 + 2440587.5; const n = Math.round(Jd - 2451545 - .0009 - lw / 360); const Js = 2451545 + .0009 + lw / 360 + n; const M = (357.5291 + .98560028 * (Js - 2451545)) % 360; const C = 1.9148 * Math.sin(M * rad) + .02 * Math.sin(2 * M * rad) + .0003 * Math.sin(3 * M * rad); const L = (M + 102.9372 + C + 180) % 360; const Jt = Js + .0053 * Math.sin(M * rad) - .0069 * Math.sin(2 * L * rad); const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad)); const w = Math.acos((Math.sin(-.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad; const toD = J => new Date((J - 2440587.5) * 864e5); return { rise: toD(Jt - w / 360), set: toD(Jt + w / 360) } }
 function moon(day) { const t = Date.parse(day + 'T21:00:00-03:00'); const a = (((t - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588853 + 29.530588853) % 29.530588853; const N = [[1.8, 'lua nova'], [5.5, 'lua crescente fina'], [9.2, 'quarto crescente'], [12.9, 'crescente gibosa'], [16.6, 'lua cheia'], [20.3, 'minguante gibosa'], [24, 'quarto minguante'], [27.7, 'minguante fina'], [30, 'lua nova']]; return N.find(x => a < x[0])[1] }
-function renderSun() { const dd = D.DAYS.find(x => x.d === spDay()) ? spDay() : '2026-12-18'; const st = sunTimes(dd); $('#sunBox').innerHTML = `<div><span>Nascer</span><b>${hm(st.rise)}</b></div><div><span>Pôr do sol</span><b>${hm(st.set)}</b></div><div><span>Luz do dia</span><b>${Math.round((st.set - st.rise) / 36e5 * 10) / 10} h</b></div>`; $('#moonTxt').textContent = `Noite de ${D.DAYS.find(x => x.d === dd).w} ${dd.slice(8)}: ${moon(dd)}. Calculado para Coroados.` }
+function renderSun(dia) { const dd = dia || (D.DAYS.find(x => x.d === spDay()) ? spDay() : '2026-12-18'), dx = D.DAYS.find(x => x.d === dd); const st = sunTimes(dd); $('#sunBox').innerHTML = `<div><span>Nascer</span><b>${hm(st.rise)}</b></div><div><span>Pôr do sol</span><b>${hm(st.set)}</b></div><div><span>Luz do dia</span><b>${Math.round((st.set - st.rise) / 36e5 * 10) / 10} h</b></div>`; $('#moonTxt').textContent = `Noite de ${dx ? dx.w + ' ' + dd.slice(8) : 'hoje'}: ${moon(dd)}. Calculado para Coroados.` }
 let factI = Math.floor(Math.random() * D.FACTS.length);
 function renderFact() { const f = $('#fact'); f.style.opacity = 0; setTimeout(() => { f.textContent = D.FACTS[factI % D.FACTS.length]; f.style.opacity = 1 }, 200) }
 $('#factN').addEventListener('click', () => { factI++; renderFact() });
@@ -149,24 +149,109 @@ const r0 = v => isFinite(v) && v !== null ? Math.round(v) : null;
 let wxBusy = false, wxTry = 0;
 async function wxRefresh(force) {
  const C = S.config.clima || {};
- if (wxBusy || !firstPull || (!force && Date.now() - (C.ts || 0) < 30 * 6e4) || Date.now() - wxTry < 2 * 6e4) return;
+ if (wxBusy || !firstPull || (!force && C.hx && Date.now() - (C.ts || 0) < 30 * 6e4) || Date.now() - wxTry < 2 * 6e4) return;
  wxBusy = true; wxTry = Date.now();
  try {
   const la = (+D.HOUSE.lat).toFixed(2), lo = (+D.HOUSE.lon).toFixed(2), tz = encodeURIComponent(TZ);
   const u1 = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=${tz}&forecast_days=16&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,uv_index_max&hourly=precipitation_probability`;
   const u2 = `https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${(+lo + .04).toFixed(2)}&timezone=${tz}&current=wave_height,sea_surface_temperature`;
-  const [f, m] = await Promise.all([fetch(u1).then(r => r.ok ? r.json() : Promise.reject(new Error('tempo ' + r.status))), fetch(u2).then(r => r.ok ? r.json() : null).catch(() => null)]);
+  const u3 = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=${tz}&forecast_days=16&hourly=${HK.map(k => k[1]).join(',')}`;
+  const [f, m, fx] = await Promise.all([fetch(u1).then(r => r.ok ? r.json() : Promise.reject(new Error('tempo ' + r.status))), fetch(u2).then(r => r.ok ? r.json() : null).catch(() => null), fetch(u3).then(r => r.ok ? r.json() : null).catch(() => null)]);
   const dd = f.daily, hh = f.hourly || {}, dias = {};
   if (!dd || !Array.isArray(dd.time)) throw new Error('formato');
   const per = {}; (hh.time || []).forEach((t, i) => { const p = (hh.precipitation_probability || [])[i]; if (!isFinite(p) || p === null) return; const d = t.slice(0, 10), h = +t.slice(11, 13), k = h >= 6 && h < 12 ? 0 : h >= 12 && h < 18 ? 1 : h >= 18 ? 2 : -1; if (k < 0) return; per[d] = per[d] || [null, null, null]; per[d][k] = Math.max(per[d][k] ?? 0, p) });
   dd.time.forEach((d, i) => { const g = k => (dd[k] || [])[i]; const ch = r0(g('precipitation_probability_max')); if (g('temperature_2m_max') == null || g('temperature_2m_min') == null) return; dias[d] = { max: r0(g('temperature_2m_max')), min: r0(g('temperature_2m_min')), chuva: ch ?? 0, cond: wmo(g('weather_code'), ch), raj: r0(g('wind_gusts_10m_max')), mm: g('precipitation_sum') == null ? null : Math.round(g('precipitation_sum') * 10) / 10, uv: r0(g('uv_index_max')), p: per[d] ? per[d].map(r0) : null } });
   if (!Object.keys(dias).length) throw new Error('vazio');
+  const quer = new Set([spDay(), ...D.DAYS.map(x => x.d)]), HX = fx && fx.hourly; let horas = {};
+  if (HX && Array.isArray(HX.time)) HX.time.forEach((t, i) => { const d = t.slice(0, 10), h = +t.slice(11, 13); if (!quer.has(d) || !(h >= 0 && h < 24)) return; const o = horas[d] = horas[d] || {}; HK.forEach(([k, n, dec]) => { const v = (HX[n] || [])[i]; (o[k] = o[k] || Array(24).fill(null))[h] = v === null || v === undefined || !isFinite(v) ? null : dec ? Math.round(v * 10) / 10 : Math.round(v) }) });
+  Object.keys(horas).forEach(d => { if (!horas[d].t.some(v => v !== null)) delete horas[d] });
+  if (!Object.keys(horas).length) { horas = {}; Object.keys(C.horas || {}).forEach(d => { if (quer.has(d)) horas[d] = C.horas[d] }) }
   const c = f.current || {}, mc = (m && m.current) || {};
-  const doc = { ts: Date.now(), atualizado: new Date().toISOString(), fonte: 'open-meteo', dias, agora: c.temperature_2m == null ? null : { temp: r0(c.temperature_2m), sens: r0(c.apparent_temperature), umid: r0(c.relative_humidity_2m), vento: r0(c.wind_speed_10m), cond: wmo(c.weather_code) }, mar: mc.sea_surface_temperature == null && mc.wave_height == null ? null : { temp: r0(mc.sea_surface_temperature), onda: mc.wave_height == null ? null : Math.round(mc.wave_height * 10) / 10 } };
+  const doc = { ts: Date.now(), atualizado: new Date().toISOString(), fonte: 'open-meteo', hx: 1, dias, horas, agora: c.temperature_2m == null ? null : { temp: r0(c.temperature_2m), sens: r0(c.apparent_temperature), umid: r0(c.relative_humidity_2m), vento: r0(c.wind_speed_10m), cond: wmo(c.weather_code) }, mar: mc.sea_surface_temperature == null && mc.wave_height == null ? null : { temp: r0(mc.sea_surface_temperature), onda: mc.wave_height == null ? null : Math.round(mc.wave_height * 10) / 10 } };
   await save('config', 'clima', doc);
  } catch (e) { console.warn('previsão', e && e.message) }
  finally { wxBusy = false }
 }
+/* ---------- tempo: dia escolhido, hora a hora e gráficos ---------- */
+const HK = [['t', 'temperature_2m', 0], ['s', 'apparent_temperature', 0], ['u', 'relative_humidity_2m', 0], ['p', 'precipitation_probability', 0], ['mm', 'precipitation', 1], ['c', 'weather_code', 0], ['n', 'cloud_cover', 0], ['v', 'wind_speed_10m', 0], ['r', 'wind_gusts_10m', 0], ['d', 'wind_direction_10m', 0], ['uv', 'uv_index', 1], ['rs', 'shortwave_radiation', 0]];
+const DIRS = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
+const dirTxt = g => DIRS[Math.round((((g % 360) + 360) % 360) / 45) % 8];
+const nn = v => v !== null && v !== undefined && isFinite(v);
+const virg = v => String(v).replace('.', ',');
+const CW = 336, CH = 112, CB = CH - 6, CA = CH - 22, CX = h => h * 14 + 7;
+let wxDia = '', wxHora = -1, wxKey = '';
+function wxLista() { const dias = (S.config.clima || {}).dias || {}, today = spDay(), L = D.DAYS.map(x => ({ d: x.d, w: x.w, n: x.n, t: x.t })); if (today < L[0].d && wxOk(dias[today])) L.unshift({ d: today, w: 'hoje', n: +today.slice(8), t: 'Hoje em Coroados' }); return L }
+const NUV = '<path d="M17 37a12 12 0 0 1-1-24 17 17 0 0 1 32 3 11 11 0 0 1 0 21z"/>';
+function wxCena(c) { const sol = c === 'sol' || c === 'parcial', nu = c === 'sol' ? 1 : c === 'parcial' ? 2 : 3, ch = c === 'chuva' || c === 'trovoada' ? 14 : c === 'garoa' ? 7 : 0;
+ return `<div class="wxsc" aria-hidden="true">${sol ? '<span class="so"></span>' : ''}${Array.from({ length: nu }, (_, i) => `<svg class="nv n${i}" viewBox="0 0 64 40">${NUV}</svg>`).join('')}${Array.from({ length: ch }, (_, i) => `<i style="left:${(6 + i * (88 / ch)).toFixed(1)}%;animation-delay:-${((i * 37) % 100) / 100}s"></i>`).join('')}${c === 'trovoada' ? '<b class="rl"></b>' : ''}</div>` }
+const wxY = (v, max, min = 0) => CB - (v - min) / ((max - min) || 1) * CA;
+function wxLinha(a, max, min) { let p = '', pen = false; a.forEach((v, h) => { if (!nn(v)) { pen = false; return } p += (pen ? 'L' : 'M') + CX(h) + ' ' + wxY(v, max, min).toFixed(1); pen = true }); return p }
+function wxArea(a, max, min) { const P = a.map((v, h) => nn(v) ? [CX(h), wxY(v, max, min)] : null).filter(Boolean); return P.length < 2 ? '' : 'M' + P[0][0] + ' ' + CB + P.map(q => 'L' + q[0] + ' ' + q[1].toFixed(1)).join('') + 'L' + P[P.length - 1][0] + ' ' + CB + 'Z' }
+const wxSvg = (inner, rot) => `<svg class="wxg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${rot}"><rect class="wxcur" x="0" y="2" width="14" height="${CH - 2}" rx="5"/><path class="bs" d="M0 ${CB + .5}H${CW}"/>${inner}${Array.from({ length: 24 }, (_, h) => `<rect class="ht" data-h="${h}" x="${h * 14}" y="0" width="14" height="${CH}"/>`).join('')}</svg><div class="wxax">${[0, 6, 12, 18, 23].map(h => `<span style="left:${(CX(h) / CW * 100).toFixed(1)}%">${h}h</span>`).join('')}</div>`;
+const wxMax = (a, de = 0, ate = 23) => { let m = null, hh = -1; a.forEach((v, h) => { if (h >= de && h <= ate && nn(v) && (m === null || v > m)) { m = v; hh = h } }); return [m, hh] };
+const wxFaixa = (a, f, de = 0, ate = 23) => { let b = null, cur = null; for (let h = de; h <= ate + 1; h++) { const ok = h <= ate && nn(a[h]) && f(a[h], h); if (ok) cur = cur ? [cur[0], h] : [h, h]; else { if (cur && (!b || cur[1] - cur[0] > b[1] - b[0])) b = cur; cur = null } } return b };
+function wxJanela(H) { if (!H.p.some(nn)) return ''; const j = wxFaixa(H.p, (v, h) => v < 30 && !(nn(H.mm[h]) && H.mm[h] >= .3), 6, 18); if (!j || j[1] - j[0] < 1) return 'Sem janela seca clara entre 6h e 18h: praia nas brechas, com o plano de chuva à mão.'; const pm = Math.max(...H.p.slice(j[0], j[1] + 1).filter(nn)), uv = wxMax(H.uv, j[0], j[1])[0]; return `Melhor janela para a praia: das ${j[0]}h às ${j[1] + 1}h, com chuva até ${pm}%${nn(uv) ? ` e UV até ${Math.round(uv)}` : ''}.` }
+function wxHoraHtml(H, h, cd) { const g = k => (H[k] || [])[h], cel = (r, v, x) => `<div><span>${r}</span><b>${v}</b>${x ? `<i>${x}</i>` : ''}</div>`, c = nn(g('c')) ? wmo(g('c'), g('p')) : cd;
+ return `<div class="wxhh"><b>${h}h</b><span>${esc(WX[c][1])}</span></div><div class="wxgr">` + [
+  nn(g('t')) ? cel('Temperatura', g('t') + '°', nn(g('s')) ? 'sensação ' + g('s') + '°' : '') : '',
+  nn(g('p')) ? cel('Chuva', g('p') + '%', nn(g('mm')) ? virg(g('mm')) + ' mm na hora' : '') : nn(g('mm')) ? cel('Chuva', virg(g('mm')) + ' mm') : '',
+  nn(g('v')) ? cel('Vento', g('v') + ' km/h', nn(g('d')) ? 'vem de ' + dirTxt(g('d')) : '') : '',
+  nn(g('r')) ? cel('Rajadas', g('r') + ' km/h') : '',
+  nn(g('uv')) ? cel('Índice UV', Math.round(g('uv')), uvTxt(g('uv'))) : '',
+  nn(g('rs')) ? cel('Radiação solar', g('rs') + ' W/m²') : '',
+  nn(g('u')) ? cel('Umidade', g('u') + '%') : '',
+  nn(g('n')) ? cel('Nuvens', g('n') + '%', g('n') >= 80 ? 'céu fechado' : g('n') >= 40 ? 'céu parcial' : 'céu aberto') : ''].join('') + '</div>' }
+function wxSetHora(h, rolar) { const H = ((S.config.clima || {}).horas || {})[wxDia]; if (!H || (h === wxHora && !rolar)) return; wxHora = h;
+ $$('#wxHs button').forEach(b => b.classList.toggle('on', +b.dataset.h === h)); $$('#wxDet .wxcur').forEach(r => r.setAttribute('x', h * 14));
+ const dd = ((S.config.clima || {}).dias || {})[wxDia]; $('#wxHd').innerHTML = wxHoraHtml(H, h, wxOk(dd) ? dd.cond : 'parcial');
+ const ag = $('#wxAg'); if (ag && nn(H.d[h])) { ag.style.transform = `rotate(${H.d[h] + 180}deg)`; $('#wxAgT').textContent = `${h}h: vem de ${dirTxt(H.d[h])}` }
+ if (rolar) { const b = $('#wxHs button.on'), s = $('#wxHs'); if (b && s) s.scrollLeft = b.offsetLeft - s.clientWidth / 2 + b.offsetWidth / 2 } }
+function wxRenderDet(force) {
+ const C = S.config.clima || {}, dias = C.dias || {}, L = wxLista(), today = spDay(), st0 = $('#wxDays'), sl = st0.scrollLeft;
+ if (!L.some(x => x.d === wxDia)) wxDia = (D.DAYS.find(x => x.d >= today) || D.DAYS[D.DAYS.length - 1]).d;
+ st0.innerHTML = L.map(x => { const d = wxOk(dias[x.d]) ? dias[x.d] : null, m = d || CLIMA_MEDIA; return `<button class="wxb${x.d === wxDia ? ' on' : ''}${d ? '' : ' est'}" data-d="${x.d}" aria-pressed="${x.d === wxDia}"><i>${x.w}</i><b>${+x.n}</b>${wxIcon(m.cond)}<span>${+m.max}°<u>${+m.min}°</u></span><em>${ic('drop')}${+m.chuva}%</em></button>` }).join(''); st0.scrollLeft = sl;
+ const key = wxDia + '|' + (C.ts || 0); if (!force && key === wxKey) return; wxKey = key; renderSun(wxDia);
+ const x = L.find(q => q.d === wxDia), d = wxOk(dias[wxDia]) ? dias[wxDia] : null, m = d || CLIMA_MEDIA, H = (C.horas || {})[wxDia] && Array.isArray(C.horas[wxDia].t) && C.horas[wxDia].t.some(nn) ? C.horas[wxDia] : null;
+ if (H) HK.forEach(([k]) => { if (!Array.isArray(H[k])) H[k] = Array(24).fill(null) });
+ const st = sunTimes(wxDia), hr = +hm(st.rise).slice(0, 2), hs = +hm(st.set).slice(0, 2);
+ const chips = d ? [`chuva ${+d.chuva}%${nn(d.mm) && d.mm >= 1 ? ' · ' + virg(+d.mm) + ' mm' : ''}`, nn(d.raj) ? `rajadas de ${+d.raj} km/h` : '', nn(d.uv) ? `UV ${+d.uv} (${uvTxt(+d.uv)})` : ''].filter(Boolean) : [];
+ let h = `<div class="card wxhero ${m.cond}">${wxCena(m.cond)}<div class="wxht"><span>${esc(x.w)} ${+x.n} · ${esc(x.t || '')}</span><b>${+m.max}°<i>/ ${+m.min}°</i></b><em>${d ? esc(WX[m.cond][1]) : 'Média de dezembro'}</em></div>${chips.length ? `<div class="wxch">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}<p>${d ? wxAdvice(d) : 'Sem previsão para este dia ainda. Em dezembro o comum é sol de manhã e pancada no fim da tarde.'}${H ? ' ' + wxJanela(H) : ''}</p></div>`;
+ if (!H) { h += `<div class="card"><p class="small muted" style="margin:0">O detalhe hora a hora deste dia ainda não chegou. O app busca de novo a cada meia hora.</p></div>`; $('#wxDet').innerHTML = h; return }
+ const cond = hh => nn(H.c[hh]) ? wmo(H.c[hh], H.p[hh]) : m.cond, noite = hh => hh < hr || hh > hs, icoH = hh => { const c = cond(hh); return noite(hh) && (c === 'sol' || c === 'parcial') ? `<svg class="wi lua"><use href="#i-moon"/></svg>` : wxIcon(c) };
+ h += `<div class="card wxh"><div class="k">${ic('clock')}Hora a hora</div><p class="wxtip">Toque numa hora ou deslize o dedo nos gráficos.</p><div class="wxhs" id="wxHs">${H.t.map((t, hh) => nn(t) ? `<button data-h="${hh}"${noite(hh) ? ' class="nt"' : ''}><i>${hh}h</i>${icoH(hh)}<b>${t}°</b><span>${nn(H.p[hh]) ? H.p[hh] + '%' : nn(H.mm[hh]) ? virg(H.mm[hh]) + ' mm' : ''}</span></button>` : '').join('')}</div><div id="wxHd"></div></div>`;
+ /* chuva */
+ const [pM, pH] = wxMax(H.p), mmT = Math.round(H.mm.filter(nn).reduce((a, b) => a + b, 0) * 10) / 10, hC = H.mm.filter(v => nn(v) && v >= .1).length, mmS = Math.max(4, ...H.mm.filter(nn)), fx = wxFaixa(H.p, v => v >= 60);
+ const chTxt = nn(pM) ? (pM < 30 ? `Dia praticamente seco: a maior chance é de ${pM}%, às ${pH}h.` : `Maior chance de chuva: ${pM}% às ${pH}h.${fx ? ` Acima de 60% das ${fx[0]}h às ${fx[1] + 1}h.` : ''}`) + (mmT >= .1 ? ` Volume previsto: ${virg(mmT)} mm em ${hC} ${hC === 1 ? 'hora' : 'horas'} com chuva.` : ' Sem volume de chuva previsto.') : (mmT >= .1 ? `Volume previsto: ${virg(mmT)} mm em ${hC} ${hC === 1 ? 'hora' : 'horas'}. A chance por hora ainda não está disponível para este dia.` : 'Sem chuva prevista. A chance por hora ainda não está disponível para este dia.');
+ const gCh = H.p.map((v, hh) => nn(v) ? `<rect class="b ${v >= 60 ? 'hi' : v >= 30 ? 'mid' : 'lo'}" style="--i:${hh}" x="${hh * 14 + 2}" y="${(CB - Math.max(2, v / 100 * CA)).toFixed(1)}" width="10" height="${Math.max(2, v / 100 * CA).toFixed(1)}" rx="3"/>` : '').join('') + H.mm.map((v, hh) => nn(v) && v >= .1 ? `<rect class="b mm" style="--i:${hh + 6}" x="${hh * 14 + 5}" y="${(CB - Math.max(3, v / mmS * CA)).toFixed(1)}" width="4" height="${Math.max(3, v / mmS * CA).toFixed(1)}" rx="2"/>` : '').join('') + `<text x="2" y="11">100%</text><text x="${CW - 2}" y="11" text-anchor="end">${virg(mmS)} mm</text>`;
+ /* vento */
+ const [rM, rH] = wxMax(H.r), vs = H.v.filter((v, hh) => nn(v) && hh >= 6 && hh <= 20), vMed = vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : null, vTop = Math.max(30, Math.ceil(Math.max(...H.r.filter(nn), ...H.v.filter(nn), 0) / 10) * 10);
+ let sx = 0, sy = 0; H.d.forEach((g, hh) => { if (nn(g) && nn(H.v[hh]) && hh >= 6 && hh <= 20) { sx += Math.sin(g * Math.PI / 180) * H.v[hh]; sy += Math.cos(g * Math.PI / 180) * H.v[hh] } }); const dom = sx || sy ? (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360 : null;
+ const vTxt = (nn(vMed) ? `Vento ${vMed < 12 ? 'fraco' : vMed < 25 ? 'moderado' : 'forte'}${nn(dom) ? ' de ' + dirTxt(dom) : ''}, ${vMed} km/h em média durante o dia.` : '') + (nn(rM) ? ` Rajada mais forte: ${rM} km/h às ${rH}h.${rM >= 40 ? ' Prenda o guarda-sol.' : ''}` : '');
+ const gV = `<path class="ar ar-v" d="${wxArea(H.r, vTop)}"/><path class="ln ln-v" pathLength="1" d="${wxLinha(H.v, vTop)}"/>` + H.d.map((g, hh) => nn(g) && hh % 3 === 1 ? `<path class="sv" transform="translate(${CX(hh)} 12) rotate(${g + 180})" d="M0 -5L3.4 3.5 0 1.6-3.4 3.5z"/>` : '').join('') + `<text x="2" y="30">${vTop} km/h</text>`;
+ /* sol e uv */
+ const [uM, uH] = wxMax(H.uv), [sM, sH] = wxMax(H.rs), uf = wxFaixa(H.uv, v => v >= 8), sTop = Math.max(1000, Math.ceil((sM || 0) / 100) * 100);
+ const uTxt = (nn(uM) && uM >= .5 ? `UV máximo ${Math.round(uM)} (${uvTxt(uM)}) às ${uH}h.${uf ? ` Acima de 8 das ${uf[0]}h às ${uf[1] + 1}h: sombra, chapéu e protetor a cada 2 horas.` : uM >= 3 ? ' Protetor mesmo com nuvens.' : ''}` : 'Índice UV ainda não disponível para este dia.') + (nn(sM) && sM > 0 ? ` Radiação solar no pico: ${sM} W/m² às ${sH}h.` : '') + ` Sol das ${hm(st.rise)} às ${hm(st.set)}.`;
+ const BD = [[0, 3, '#6cc070'], [3, 6, '#f4cf4a'], [6, 8, '#f39a3d'], [8, 11, '#e4513a'], [11, 13, '#9b59c4']];
+ const gU = BD.map(b => `<rect class="bd" x="0" y="${wxY(b[1], 13).toFixed(1)}" width="${CW}" height="${(wxY(b[0], 13) - wxY(b[1], 13)).toFixed(1)}" fill="${b[2]}"/>`).join('') + `<path class="ar ar-u" d="${wxArea(H.uv, 13)}"/><path class="ln ln-u" pathLength="1" d="${wxLinha(H.uv, 13)}"/><path class="ld ld-s" d="${wxLinha(H.rs, sTop)}"/><text x="2" y="11">UV 13</text><text x="${CW - 2}" y="11" text-anchor="end">${sTop} W/m²</text>`;
+ /* temperatura */
+ const tt = H.t.concat(H.s).filter(nn), tMin = Math.floor(Math.min(...tt)) - 1, tMax = Math.ceil(Math.max(...tt)) + 1, [tM, tH] = wxMax(H.t), us = H.u.filter(nn);
+ const tTxt = `Mais quente às ${tH}h: ${tM}°${nn(H.s[tH]) ? `, com sensação de ${H.s[tH]}°` : ''}.` + (us.length ? ` Umidade entre ${Math.min(...us)}% e ${Math.max(...us)}%.` : '');
+ const gT = `<path class="ar ar-t" d="${wxArea(H.t, tMax, tMin)}"/><path class="ld ld-t" d="${wxLinha(H.s, tMax, tMin)}"/><path class="ln ln-t" pathLength="1" d="${wxLinha(H.t, tMax, tMin)}"/><text x="2" y="11">${tMax}°</text><text x="2" y="${CB - 4}">${tMin}°</text>`;
+ const lg = (...a) => `<div class="wxlg">${a.map(q => `<span><i class="${q[0]}"></i>${q[1]}</span>`).join('')}</div>`;
+ h += `<div class="wxcs">
+  <div class="card wxc"><div class="k">${ic('w-chuva')}Chuva</div><p class="sm">${chTxt}</p>${wxSvg(gCh, 'Chance e volume de chuva por hora')}${lg(['l-p', 'chance (%)'], ['l-mm', 'volume (mm)'])}</div>
+  <div class="card wxc"><div class="k">${ic('wind')}Vento</div><div class="wxvw"><p class="sm">${vTxt}</p><div class="wxcp"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><text x="30" y="10.5">N</text><text x="30" y="56">S</text><text x="53" y="33">L</text><text x="7" y="33">O</text><g class="wxag" id="wxAg"><path d="M30 12 36 36 30 32 24 36z"/></g></svg><span id="wxAgT"></span></div></div>${wxSvg(gV, 'Vento e rajadas por hora')}${lg(['l-v', 'vento'], ['l-r', 'rajadas'], ['l-s', 'para onde sopra'])}</div>
+  <div class="card wxc"><div class="k">${ic('sun')}Sol e UV</div><p class="sm">${uTxt}</p>${wxSvg(gU, 'Índice UV e radiação solar por hora')}${lg(['l-u', 'índice UV'], ['l-rs', 'radiação solar']) }</div>
+  <div class="card wxc"><div class="k">${ic('w-sol')}Temperatura</div><p class="sm">${tTxt}</p>${wxSvg(gT, 'Temperatura e sensação por hora')}${lg(['l-t', 'temperatura'], ['l-st', 'sensação'])}</div>
+ </div>`;
+ $('#wxDet').innerHTML = h;
+ const agora = +hm(new Date()).slice(0, 2); wxHora = -1; wxSetHora(wxDia === today && nn(H.t[agora]) ? agora : nn(H.t[12]) ? 12 : H.t.findIndex(nn), true);
+}
+$('#wxDays').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.dataset.d === wxDia) return; wxDia = b.dataset.d; wxRenderDet(true) });
+const wxPick = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('#wxDet [data-h]'); if (b) wxSetHora(+b.dataset.h) };
+$('#wxDet').addEventListener('click', wxPick);
+$('#wxDet').addEventListener('pointermove', e => { if ((e.pointerType !== 'mouse' || e.buttons) && e.target.closest && e.target.closest('.wxg')) wxPick(e) });
+window.__wx = f => wxRefresh(f);
 function renderClima() {
  const C = S.config.clima || {}, dias = C.dias || {}, today = spDay(), trip = D.DAYS.map(d => d.d), ag = C.agora, mar = C.mar;
  const fresh = C.ts && Date.now() - C.ts < 3 * 36e5;
@@ -181,12 +266,7 @@ function renderClima() {
   $('#wxNow').innerHTML = `<div class="k">${ic('pin')}Agora em Coroados</div><div class="wxnow"><div class="wxm">${wxIcon(now ? now.cond : td.cond)}<b>${now ? +now.temp : +td.max}°</b>${td ? `<span>máx ${+td.max}° · mín ${+td.min}°</span>` : ''}</div><p class="small" style="margin:0;font-weight:700">${esc(WX[now ? now.cond : td.cond][1])}${td ? ` · chuva hoje ${+td.chuva}%` : ''}</p></div>${bits.length ? `<div class="wxbits">${bits.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}`;
  }
  $('#wxUpd').innerHTML = C.atualizado ? `Atualizado ${new Date(C.atualizado).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Atualiza sozinho a cada meia hora. Fonte: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.` : 'Buscando a previsão. Enquanto isso, a média de dezembro.';
- $('#wxDays').innerHTML = D.DAYS.map(x => {
-  const d = wxOk(dias[x.d]) ? dias[x.d] : null, m = d || CLIMA_MEDIA;
-  const P = d && Array.isArray(d.p) && d.p.some(v => isFinite(v) && v !== null) ? `<div class="wxp">${['Manhã', 'Tarde', 'Noite'].map((n, i) => `<span class="${d.p[i] >= 60 ? 'hi' : d.p[i] >= 30 ? 'mid' : ''}"><i>${n}</i><b>${d.p[i] == null ? '-' : +d.p[i] + '%'}</b></span>`).join('')}</div>` : '';
-  const ex = d ? [isFinite(d.raj) && d.raj !== null ? `Rajadas de até ${+d.raj} km/h.` : '', isFinite(d.uv) && d.uv !== null ? `UV ${+d.uv} (${uvTxt(+d.uv)}).` : ''].filter(Boolean).join(' ') : '';
-  return `<div class="card wxd ${d ? '' : 'est'} ${x.d === today ? 'hoje' : ''}"><div class="d"><span>${x.w}</span><b>${x.n}</b></div><div class="c">${wxIcon(m.cond)}<span>${d ? esc(WX[m.cond][1]) : 'Média de dezembro'}</span></div><div class="t"><b>${+m.max}°</b><span> / ${+m.min}°</span></div><div class="rain"><div><i style="width:${Math.max(3, Math.min(100, +m.chuva))}%"></i></div><span>chuva ${+m.chuva}%${d && isFinite(d.mm) && d.mm !== null && d.mm >= 1 ? ` · ${String(+d.mm).replace('.', ',')} mm` : ''}</span></div>${P}<p class="adv ${d ? '' : 'muted'}">${d ? wxAdvice(d) + (ex ? ' ' + ex : '') : 'Sem previsão para este dia ainda. Em dezembro o comum é sol de manhã e pancada no fim da tarde.'}</p></div>`
- }).join('');
+ wxRenderDet();
  $('#wxTrend').hidden = !D.DAYS.some(x => wxOk(dias[x.d]) && (Date.parse(x.d + 'T12:00:00-03:00') - Date.now()) / 864e5 > 6.5);
  const seaOk = fresh && mar && isFinite(mar.temp) && mar.temp !== null, wvOk = fresh && mar && isFinite(mar.onda) && mar.onda !== null;
  $('#seaT').textContent = seaOk ? `${+mar.temp}°` : '≈ 23°'; $('#seaWl').textContent = wvOk ? 'Ondas agora' : 'Melhor horário'; $('#seaW').textContent = wvOk ? `${String(+mar.onda).replace('.', ',')} m` : 'até 10h30';
