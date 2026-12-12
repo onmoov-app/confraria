@@ -102,7 +102,7 @@ function syncTxt() { const p = $('#syncPill'); p.textContent = !online ? `Sem co
 /* ---------- quem é você ---------- */
 function openWho(first) {
  const opts = PEOPLE.filter(p => p.k === 'a' || p.k === 't');
- openSheet(`<h3>${first ? 'Bem-vindo à Confraria!' : 'Quem está usando?'}</h3><p class="muted" style="margin:0">Escolha seu nome. O app usa isso para o checklist da sua família, a sua viagem, as contas e o amigo secreto.</p><div class="who-grid">${opts.map(p => `<button aria-pressed="${p.n === ME}" data-n="${esc(p.n)}">${av(p.n, 'md')}<span>${esc(p.n)}<span>${esc(famName(p.f))}</span></span></button>`).join('')}</div>${ME ? `<button class="btn ghost whofoto" id="whoFoto">${ic('camera')}Trocar minha foto</button>` : ''}`, el => {
+ openSheet(`<h3>${first ? 'Bem-vindo à Confraria dos Modão' : 'Quem está usando?'}</h3>${first ? '<p class="bvs">Beach Edition 2026</p>' : ''}<p class="muted" style="margin:0">Escolha seu nome. O app usa isso para o checklist da sua família, a sua viagem, as contas e o amigo secreto.</p><div class="who-grid">${opts.map(p => `<button aria-pressed="${p.n === ME}" data-n="${esc(p.n)}">${av(p.n, 'md')}<span>${esc(p.n)}<span>${esc(famName(p.f))}</span></span></button>`).join('')}</div>${ME ? `<button class="btn ghost whofoto" id="whoFoto">${ic('camera')}Trocar minha foto</button>` : ''}`, el => {
   const wf = el.querySelector('#whoFoto'); wf && wf.addEventListener('click', () => openFace(ME));
   el.querySelector('.who-grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ME = b.dataset.n; LS.set('me', ME); closeSheet(); renderAll(); toast('Oi, ' + ME.split(' ')[0] + '!') })
  })
