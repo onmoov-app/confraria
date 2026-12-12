@@ -4,8 +4,20 @@
 'use strict';
 const hero = document.getElementById('hero'), scene = document.getElementById('scene'), vid = document.getElementById('beachVid');
 const AC = window.AudioContext || window.webkitAudioContext; if (!hero || !scene || !AC) return;
-const ARQ = 'praia-v1.mp3', K = 'cor3:som', VOL = 1.25, AD = .1, LOOP = 16;
+const ARQ = 'praia-v1.mp3', ARQ2 = 'sons-v1.mp3', K = 'cor3:som', VOL = 1.25, UI = 1.7, AD = .1, LOOP = 16;
 const MAPA = {"marA":[0.37,6.9],"marB":[7.89,6.4],"gaiv0":[14.66,0.5],"gaiv1":[15.28,0.57],"gaiv2":[15.97,0.6],"gaiv3":[16.69,0.32],"gaiv4":[17.13,0.4],"bola0":[17.65,0.32],"bola1":[18.09,0.32],"bola2":[18.53,0.32],"bola3":[18.97,0.32],"bola4":[19.41,0.32],"bola5":[19.85,0.32],"pat0":[20.29,0.162],"pat1":[20.572,0.162],"pat2":[20.854,0.162],"pat3":[21.136,0.162],"pat4":[21.418,0.162],"pat5":[21.7,0.162],"pat6":[21.982,0.162],"pat7":[22.264,0.162],"pat8":[22.546,0.162],"pat9":[22.828,0.162],"pat10":[23.11,0.162],"pat11":[23.392,0.162],"pa0":[23.674,0.48],"pa1":[24.274,0.86],"pa2":[25.254,0.42]};
+/* sons de momento (sons-v1.mp3: SFX Kit by Wyzowl, CC0, e o motor da abertura) */
+const MAPA2 = {"bolha":[0.12,0.126],"some":[0.366,0.1095],"caixa":[0.5955,0.9115],"moedas":[1.627,1.125],"clique":[2.872,0.11],"estouro":[3.102,0.953],"tada":[4.175,0.5235],"flor":[4.8185,0.535],"boa":[5.4735,0.636],"ding":[6.2295,0.9865],"palmas":[7.336,2.9375],"palmasG":[10.3935,4.5765],"catraca":[15.09,0.398],"vidro":[15.608,0.4695],"splash":[16.1975,0.673],"sobe":[16.9905,1.19],"motor":[18.3005,1.85]};
+/* nome -> peças tocadas juntas: [peça, ganho, atraso em s, variação de velocidade, velocidade] */
+const SONS = {
+ tic: [['bolha', .8, 0, .08]], tac: [['some', .45]], boa: [['boa', 1.3]], ding: [['ding', 1.4]],
+ festa: [['estouro', .9], ['tada', 1, .12]], pronto: [['estouro', .8], ['flor', 1.1, .1], ['palmas', .9, .35]],
+ caixa: [['caixa', 1]], moedas: [['moedas', 1.2], ['boa', .9, .5]], foto: [['clique', 1.1]],
+ palmas: [['palmas', 1.1]], palmasG: [['estouro', .8], ['palmasG', 1.2, .05]], suspense: [['sobe', 2, .4]],
+ catraca: [['catraca', 1], ['catraca', .9, .4]],
+ roleta: [['catraca', 1, 0, 0, 1.1], ['catraca', 1, .36, 0, 1.05], ['catraca', .95, .74, 0, 1], ['catraca', .9, 1.14, 0, .92], ['catraca', .85, 1.58, 0, .84], ['catraca', .8, 2.06, 0, .76], ['catraca', .7, 2.6, 0, .68]],
+ motor: [['motor', 1]], brinde: [['vidro', 1.6], ['bolha', .7, .18]], splash: [['splash', 1.2]]
+};
 /* momentos no vídeo da capa (16 s; os clipes das pessoas têm 8 s e passam duas vezes). x = lugar na cena, de 0 a 1 */
 const EV = [];
 const add = (t, som, o) => { for (const k of [0, 8]) EV.push(Object.assign({ t: (((t + k) % LOOP) + LOOP) % LOOP, som }, o)) };
@@ -14,10 +26,10 @@ const add = (t, som, o) => { for (const k of [0, 8]) EV.push(Object.assign({ t: 
 [[1.14, 0], [4.92, 1], [7.5, 2]].forEach(([t, i]) => add(t, 'pa' + i, { x: .32, g: .55, v: .1, p: .85 }));
 add(7.4, 'GAIV', {}); add(12, 'GAIV', {});
 
-const reg = []; window.__som = () => ({ on, estado: ctx ? ctx.state : 'sem contexto', carregado: !!bufs, camadas, volume: master ? +master.gain.value.toFixed(2) : 0, capa: capa(), reg: reg.slice() });   /* para conferência */
+const reg = []; const regUi = []; window.__som = () => ({ ui: regUi.slice(), on, estado: ctx ? ctx.state : 'sem contexto', carregado: !!bufs, camadas, volume: master ? +master.gain.value.toFixed(2) : 0, capa: capa(), reg: reg.slice() });   /* para conferência */
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let on = true; try { on = localStorage.getItem(K) !== '0' } catch (e) { }
-let ctx = null, master = null, fx = null, bufs = null, carregando = false, camadas = false, falhou = false, gesto = false, mudoDesde = 0, ultGaiv = 0, proxGaiv = 0, last = -1, raf = 0;
+let ctx = null, master = null, fx = null, ui = null, acordado = 0, bufs = null, carregando = false, camadas = false, falhou = false, gesto = false, mudoDesde = 0, ultGaiv = 0, proxGaiv = 0, last = -1, raf = 0;
 
 /* botão */
 const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sombtn'; btn.id = 'somBtn';
@@ -43,7 +55,7 @@ function toca(nome, g, o) {
  if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; n.connect(f); n = f }
  n.connect(gn); n = gn;
  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = o.pan || 0; if (o.panFim != null) p.pan.linearRampToValueAtTime(o.panFim, (o.quando || ctx.currentTime) + s.buffer.duration); n.connect(p); n = p }
- n.connect(fx); s.start(o.quando || 0);
+ n.connect(o.saida || fx); s.start(o.quando || 0);
 }
 function gaivotas(quando) {
  const agora = performance.now(); ultGaiv = agora; proxGaiv = agora + rnd(26, 60) * 1000;
@@ -85,16 +97,16 @@ function fatia(b, ini, dur) {
 }
 function carregar() {
  if (bufs || carregando || falhou) return; carregando = true;
- fetch(ARQ).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(ab => new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no) }))
-  .then(b => { const m = {}; for (const k in MAPA) m[k] = fatia(b, MAPA[k][0], MAPA[k][1]); bufs = m; carregando = false; vigia() })
-  .catch(() => { carregando = false; falhou = true });
+ const pega = (arq, mapa) => fetch(arq).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(ab => new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no) }))
+  .then(b => { const m = {}; for (const k in mapa) m[k] = fatia(b, mapa[k][0], mapa[k][1]); return m });
+ Promise.all([pega(ARQ, MAPA), pega(ARQ2, MAPA2)]).then(([a, b]) => { bufs = Object.assign(a, b); carregando = false; vigia() }).catch(() => { carregando = false; falhou = true });
 }
 function ligar() {
  if (!ctx) {
   try { ctx = new AC() } catch (e) { return }
   master = ctx.createGain(); master.gain.value = 0; fx = ctx.createGain(); fx.connect(master);
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = .004; lim.release.value = .2;
-  master.connect(lim); lim.connect(ctx.destination);
+  master.connect(lim); ui = ctx.createGain(); ui.connect(lim); lim.connect(ctx.destination);
  }
  if (ctx.state !== 'running') { const p = ctx.resume(); p && p.catch && p.catch(() => { }) }
  carregar();
@@ -108,14 +120,30 @@ function vigia() {
   master.gain.setTargetAtTime(VOL * c, ctx.currentTime, .5);
  } else {
   master.gain.setTargetAtTime(0, ctx.currentTime, .18);
-  if (!mudoDesde) mudoDesde = performance.now(); else if (performance.now() - mudoDesde > 3000 && ctx.state === 'running') ctx.suspend();
+  if (!mudoDesde) mudoDesde = performance.now(); else if (performance.now() - mudoDesde > 3000 && performance.now() > acordado && ctx.state === 'running') ctx.suspend();
  }
 }
 setInterval(vigia, 300); document.addEventListener('visibilitychange', vigia);
 /* o navegador só libera som depois de um toque: qualquer toque na página serve */
 const solta = () => { gesto = true; if (!on) return; if (!ctx) ligar(); if (ctx && ctx.state !== 'running' && capa() > 0) vigia() };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, solta, { passive: true, capture: true }));
-/* tocar na altinha ou nas crianças faz o som na hora */
+/* sons de momento, chamados pelo app: som('caixa'), som('festa')... Valem em qualquer tela e obedecem o mesmo botão */
+window.som = nome => {
+ const def = SONS[nome]; if (!on || !def) return; gesto = true; if (!ctx) ligar(); if (!ctx) return;
+ acordado = performance.now() + 7000;
+ const vai = () => { if (!bufs) return; regUi.push(nome); if (regUi.length > 60) regUi.shift(); const t0 = ctx.currentTime + .01; def.forEach(([pc, g, d, v, r]) => toca(pc, g * UI, { quando: t0 + (d || 0), rate: (r || 1) * (1 + rnd(-(v || 0), v || 0)), saida: ui })) };
+ if (ctx.state === 'running') vai(); else { const p = ctx.resume(); p && p.then ? p.then(vai).catch(() => { }) : vai() }
+};
+/* marcar e desmarcar qualquer caixinha (checklist, mercado, saída) */
+document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('input[type=checkbox]')) window.som(t.checked ? 'tic' : 'tac') }, true);
+/* toques na capa */
 const ov = document.getElementById('ov');
-ov && ov.addEventListener('click', e => { const h = e.target.closest('[data-hit]'); if (!h || !on || !ctx || ctx.state !== 'running' || !bufs) return; const k = h.dataset.hit; if (k === 'ball') toca('bola' + Math.floor(Math.random() * 6), .7, { pan: lugar(.69).pan }); else if (k === 'kids') toca('pat' + Math.floor(Math.random() * 12), .45, { pan: lugar(.45).pan }) });
+ov && ov.addEventListener('click', e => {
+ const h = e.target.closest('[data-hit]'); if (!h || !on) return; const k = h.dataset.hit;
+ if (k === 'beer') return window.som('brinde'); if (k === 'surfer') return window.som('splash');
+ if (!ctx || ctx.state !== 'running' || !bufs) return;
+ if (k === 'ball') toca('bola' + Math.floor(Math.random() * 6), .7, { pan: lugar(.69).pan });
+ else if (k === 'kids') toca('pat' + Math.floor(Math.random() * 12), .45, { pan: lugar(.45).pan });
+ else if (k === 'sun') toca('gaiv' + Math.floor(Math.random() * 5), .4, { pan: .3, lp: 8000 });
+});
 })();

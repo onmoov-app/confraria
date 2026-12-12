@@ -107,6 +107,7 @@ body.boot{overflow:hidden}
  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
  <symbol id="i-coin" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 14.5h1"/><path d="M6 6.5 15.5 3.5l1 3"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5M16.5 7l2.5 2.5M13.8 9.7l2 2"/></symbol>
  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15.5v-3l2.5-1 2-3.5h7l3 3.5 3 .8v3.2"/><circle cx="7" cy="16.5" r="1.8"/><circle cx="17" cy="16.5" r="1.8"/><path d="M8.8 16.5h6.4M7.5 11h12"/></symbol>
  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 18.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></symbol>
  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v6.5a2 2 0 0 0 2 2V21M11 3v6.5a2 2 0 0 1-2 2M9 3v5"/><path d="M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3"/></symbol>
@@ -483,31 +484,29 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 </style>
 
 <aside class="side" id="side" aria-label="Menu">
- <div class="brand"><img src="poster.jpg" alt=""><div><b>Confraria on the Beach</b><span>Coroados · 18 a 23 de dezembro</span></div></div>
+ <div class="brand"><img src="poster.jpg" alt=""><div><b>Confraria on the Beach</b><span>18 a 23 de dezembro</span></div></div>
  <nav>
   <a href="#inicio" data-go="inicio" data-nav><svg class="ic"><use href="#i-home"/></svg>Início</a>
   <h5>A viagem</h5>
-  <a href="#roteiro" data-go="roteiro" data-sub="prog" data-nav><svg class="ic"><use href="#i-sunset"/></svg>Programação</a>
-  <a href="#roteiro" data-go="roteiro" data-sub="minha" data-nav><svg class="ic"><use href="#i-route"/></svg>Minha viagem</a>
-  <a href="#roteiro" data-go="roteiro" data-sub="comboio" data-nav><svg class="ic"><use href="#i-car"/></svg>Comboio</a>
+  <a href="#roteiro" data-go="roteiro" data-nav><svg class="ic"><use href="#i-sunset"/></svg>Roteiro</a>
   <a href="#clima" data-go="clima" data-nav><svg class="ic"><use href="#i-w-parcial"/></svg>Tempo</a>
   <a href="#explorar" data-go="explorar" data-nav><svg class="ic"><use href="#i-compass"/></svg>Explorar</a>
-  <h5>Organização</h5>
-  <a href="#contas" data-go="contas" data-nav><svg class="ic"><use href="#i-coin"/></svg>Contas</a>
+  <h5>A casa</h5>
+  <a href="#casa" data-go="casa" data-nav><svg class="ic"><use href="#i-key"/></svg>Casa</a>
+  <a href="#comida" data-go="comida" data-nav><svg class="ic"><use href="#i-fork"/></svg>Comida</a>
   <a href="#check" data-go="check" data-nav><svg class="ic"><use href="#i-check"/></svg>Checklist</a>
-  <a href="#casa" data-go="casa" data-sub="compras" data-nav><svg class="ic"><use href="#i-cart"/></svg>Mercado</a>
-  <a href="#casa" data-go="casa" data-sub="churras" data-nav><svg class="ic"><use href="#i-flame"/></svg>Churrasco</a>
-  <a href="#casa" data-go="casa" data-sub="escalas" data-nav><svg class="ic"><use href="#i-users"/></svg>Escalas</a>
-  <a href="#casa" data-go="casa" data-sub="regras" data-nav><svg class="ic"><use href="#i-wifi"/></svg>A casa</a>
+  <a href="#contas" data-go="contas" data-nav><svg class="ic"><use href="#i-coin"/></svg>Contas</a>
   <h5>A turma</h5>
+  <a href="#turma" data-go="turma" data-nav><svg class="ic"><use href="#i-heart"/></svg>Quem vai</a>
   <a href="#fotos" data-go="fotos" data-nav><svg class="ic"><use href="#i-camera"/></svg>Fotos</a>
   <a href="#amigo" data-go="amigo" data-nav><svg class="ic"><use href="#i-gift"/></svg>Amigo secreto</a>
-  <a href="#turma" data-go="turma" data-nav><svg class="ic"><use href="#i-heart"/></svg>Quem vai</a>
-  <a href="#casa" data-go="casa" data-sub="sos" data-nav><svg class="ic"><use href="#i-cross"/></svg>Emergência</a>
  </nav>
- <button class="inv" id="abBtn"><svg class="ic"><use href="#i-car"/></svg>Ver a abertura</button>
- <button class="inv" id="instBtn"><svg class="ic"><use href="#i-plus"/></svg>Instalar o app no celular</button>
- <button class="inv" id="invBtn"><svg class="ic"><use href="#i-users"/></svg>Convidar alguém da turma</button>
+ <a class="sosl" href="#sos" data-go="sos" data-nav><svg class="ic"><use href="#i-cross"/></svg><span><b>Emergência</b><span>Telefones e pronto-socorro</span></span></a>
+ <details class="mais"><summary><svg class="ic"><use href="#i-plus"/></svg>Mais</summary>
+  <button class="inv" id="abBtn"><svg class="ic"><use href="#i-car"/></svg>Ver a abertura</button>
+  <button class="inv" id="instBtn"><svg class="ic"><use href="#i-plus"/></svg>Instalar o app no celular</button>
+  <button class="inv" id="invBtn"><svg class="ic"><use href="#i-users"/></svg>Convidar alguém da turma</button>
+ </details>
  <button class="who" id="sideWho"></button>
 </aside>
 <div class="sideShade" id="sideShade" hidden></div>
@@ -726,12 +725,9 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 
 <section class="view" id="v-casa" hidden>
  <div class="wrap">
-  <div class="ph"><h2>Casa</h2><p>Escalas, cardápio, churrasco, mercado, regras e emergência.</p></div>
-  <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="cardapio">Cardápio</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button><button data-t="sos">Emergência</button></div>
+  <div class="ph"><h2>Casa</h2><p>As escalas, o endereço, o Wi-Fi, as regras e as dicas de praia.</p></div>
+  <div class="subtabs" id="csTabs"><button data-t="escalas">Escalas</button><button data-t="regras">A casa</button><button data-t="dicas">Dicas</button></div>
   <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">Toque num nome para trocar a família daquele dia.</p><div class="esc" id="esc"></div></div></div>
-  <div class="pane" data-p="cardapio" hidden><div class="grid" id="menu"></div></div>
-  <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
-  <div class="pane" data-p="compras" hidden><div class="card"><h3>Lista do mercado</h3><p class="small muted" style="margin:4px 0 12px">Quem for ao mercado marca o que já pegou.</p><form class="add" id="fc" style="margin-top:0"><input class="inp" id="cIn" maxlength="60" placeholder="Adicionar item" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form><div class="sug" id="sug"></div><div id="cList"></div><div class="row"><button class="btn ghost" id="cClr">Limpar marcados</button><button class="btn ghost" id="cCp"><svg class="ic"><use href="#i-copy"/></svg>Copiar lista</button></div></div></div>
   <div class="pane" data-p="regras" hidden><div class="cols">
    <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos, piscina, ar e Wi-Fi, a 50 m da praia.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
    <div class="card"><div class="k"><svg class="ic"><use href="#i-wifi"/></svg>Anotações da casa</div><label class="lb" for="nWifi">Rede Wi-Fi</label><input class="inp" id="nWifi" placeholder="preencher na chegada"><label class="lb" for="nPass">Senha do Wi-Fi</label><input class="inp" id="nPass" placeholder="preencher na chegada"><label class="lb" for="nObs">Recados (chave, portão, lixo, gás)</label><textarea class="inp" id="nObs" rows="3"></textarea><div class="row" style="margin-top:0"><button class="btn" id="nSave">Salvar</button><span class="small muted" id="nMsg"></span></div></div>
@@ -739,7 +735,23 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    <div class="card"><h3>Checklist de saída</h3><div id="outCk" style="margin-top:6px"></div></div>
   </div></div>
   <div class="pane" data-p="dicas" hidden><div class="cols" id="tips"></div></div>
-  <div class="pane" data-p="sos" hidden><div class="cols">
+ </div>
+</section>
+
+<section class="view" id="v-comida" hidden>
+ <div class="wrap">
+  <div class="ph"><h2>Comida</h2><p>O cardápio de cada dia, a conta do churrasco e a lista do mercado.</p></div>
+  <div class="subtabs" id="cmTabs"><button data-t="cardapio">Cardápio</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button></div>
+  <div class="pane" data-p="cardapio"><div class="grid" id="menu"></div></div>
+  <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
+  <div class="pane" data-p="compras" hidden><div class="card"><h3>Lista do mercado</h3><p class="small muted" style="margin:4px 0 12px">Quem for ao mercado marca o que já pegou.</p><form class="add" id="fc" style="margin-top:0"><input class="inp" id="cIn" maxlength="60" placeholder="Adicionar item" aria-label="Novo item"><button class="btn" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button></form><div class="sug" id="sug"></div><div id="cList"></div><div class="row"><button class="btn ghost" id="cClr">Limpar marcados</button><button class="btn ghost" id="cCp"><svg class="ic"><use href="#i-copy"/></svg>Copiar lista</button></div></div></div>
+ </div>
+</section>
+
+<section class="view" id="v-sos" hidden>
+ <div class="wrap">
+  <div class="ph"><h2>Emergência</h2><p>Telefones, pronto-socorro e o que fazer na hora.</p></div>
+  <div class="pane" data-p="sos"><div class="cols">
    <div class="card"><h3>Telefones</h3><table><tr><td>SAMU</td><td class="n"><a href="tel:192">192</a></td></tr><tr><td>Bombeiros e guarda-vidas</td><td class="n"><a href="tel:193">193</a></td></tr><tr><td>Polícia Militar</td><td class="n"><a href="tel:190">190</a></td></tr><tr><td>Polícia Rodoviária Federal</td><td class="n"><a href="tel:191">191</a></td></tr></table></div>
    <div class="card"><h3>Pronto Socorro Municipal</h3><p style="margin-top:8px;font-size:14.5px">Rua Dr. Joaquim Menelau de Almeida Torres, Centro de Guaratuba, cerca de 9 km da casa. Farmácias no Coroados: StyloFarma (Av. Minas Gerais, 300) e Marefarma (Av. Minas Gerais, 638).</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pronto+Socorro+Municipal+Guaratuba">Abrir rota</a></div></div>
    <div class="card"><h3>Água-viva</h3><ul class="ul"><li>Lave com água do mar, sem esfregar.</li><li>Nunca use água doce.</li><li>Procure o posto de guarda-vidas: eles aplicam vinagre.</li><li>Leve um frasco de vinagre na bolsa de praia.</li></ul></div>
@@ -982,10 +994,25 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .sombtn.off{background:rgba(255,255,255,.72);color:#5b7178}
 .sombtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:699px){.sombtn{bottom:88px}}
+
+/* ---------- menu: emergência fixa e bloco Mais ---------- */
+.side nav{flex:0 0 auto}
+.side .sosl{position:sticky;bottom:0;z-index:1;margin:auto 10px 0;display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 14px;border-radius:18px;background:#fdebe6;border:1.5px solid #f3b7a8;color:#a5301a;text-decoration:none;box-shadow:0 -10px 14px var(--paper)}
+.side .sosl .ic{color:var(--coral)}
+.side .sosl b{display:block;font-weight:800;font-size:15px;line-height:1.2}.side .sosl span span{font-size:12.5px;color:#b0564a}
+.side .sosl.on{background:var(--coral);border-color:var(--coral);color:#fff}.side .sosl.on .ic,.side .sosl.on span span{color:#fff}
+.side .mais{margin:8px 10px 0}
+.side .mais summary{list-style:none;display:flex;gap:12px;align-items:center;min-height:40px;padding:0 12px;border-radius:99px;font:700 14px var(--font);color:var(--mute);cursor:pointer}
+.side .mais summary::-webkit-details-marker{display:none}
+.side .mais summary .ic{color:var(--mute);transition:transform .2s}.side .mais[open] summary .ic{transform:rotate(45deg)}
+.side .mais .inv{width:100%;margin:6px 0 0}
+.side .mais summary:focus-visible,.side .sosl:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.side .brand{padding:14px 14px 6px}.side .brand b{font-size:15.5px;white-space:nowrap}.side .brand span{white-space:nowrap}
+.side nav a{min-height:40px}.side h5{margin:13px 12px 5px}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
-<script src="som.js?v=0ebfc9e5"></script>
-<script src="app.js?v=2897783c"></script>
+<script src="som.js?v=0fe08fb5"></script>
+<script src="app.js?v=3cb12401"></script>
 <script src="boot.js?v=176dfc8d"></script>
 </body>
 </html>

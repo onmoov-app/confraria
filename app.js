@@ -195,7 +195,7 @@ function renderClima() {
 /* ---------- atalhos do início ---------- */
 function renderTiles() {
  const f = myFam(), ck = ckProgress(f || 'f1'), v = S.viagem[f], nd = list('despesas').length, tot = list('despesas').reduce((a, e) => a + (+e.valor || 0), 0), nf = list('album').length + 5, pend = list('compras').filter(x => x.txt && !x.ok).length;
- const T = [['check', 'familia', 'check', '#0f8a5f', 'Checklist', f ? `${ck.done} de ${ck.total} itens` : 'Uma lista por família'], ['roteiro', 'minha', 'route', '#1463d6', 'Minha viagem', v ? `Saída ${hm(tripCalc(v, false).start)}` : 'Saída, paradas e chegada'], ['contas', '', 'coin', '#ef5236', 'Contas', nd ? `${brl(tot)} em ${nd}` : 'Nenhum gasto ainda'], ['explorar', '', 'compass', '#0b8f99', 'Explorar', `${D.PLACES.length - 1} lugares`], ['fotos', '', 'camera', '#c2479a', 'Fotos', `${nf} no mural`], ['amigo', '', 'gift', '#d98a00', 'Amigo secreto', S.amigo.adultos ? 'Sorteio feito' : 'Falta sortear'], ['casa', 'compras', 'cart', '#2f9fd8', 'Mercado', pend ? `${pend} itens na lista` : 'Lista da turma'], ['casa', 'escalas', 'home', '#6f5fd8', 'Casa', 'Escalas e cardápio']];
+ const T = [['check', 'familia', 'check', '#0f8a5f', 'Checklist', f ? `${ck.done} de ${ck.total} itens` : 'Uma lista por família'], ['roteiro', 'minha', 'route', '#1463d6', 'Minha viagem', v ? `Saída ${hm(tripCalc(v, false).start)}` : 'Saída, paradas e chegada'], ['contas', '', 'coin', '#ef5236', 'Contas', nd ? `${brl(tot)} em ${nd}` : 'Nenhum gasto ainda'], ['explorar', '', 'compass', '#0b8f99', 'Explorar', `${D.PLACES.length - 1} lugares`], ['fotos', '', 'camera', '#c2479a', 'Fotos', `${nf} no mural`], ['amigo', '', 'gift', '#d98a00', 'Amigo secreto', S.amigo.adultos ? 'Sorteio feito' : 'Falta sortear'], ['comida', 'compras', 'cart', '#2f9fd8', 'Mercado', pend ? `${pend} itens na lista` : 'Lista da turma'], ['casa', 'escalas', 'key', '#6f5fd8', 'Casa', 'Escalas e regras']];
  $('#tiles').innerHTML = T.map(t => `<button class="tl2" data-go="${t[0]}"${t[1] ? ` data-sub="${t[1]}"` : ''}><span class="tic" style="background:${t[3]}">${ic(t[2])}</span><span><b>${t[4]}</b><span>${esc(t[5])}</span></span></button>`).join('');
 }
 
@@ -243,7 +243,7 @@ function renderCheck() {
  $('#ckList').innerHTML = ckItems(f, ckCat).map(it => { const [a, b] = it.t.split('|'); return `<label class="it ${dn[it.k] ? 'done' : ''}"><input type="checkbox" data-k="${esc(it.k)}" ${dn[it.k] ? 'checked' : ''}><span>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</span>${it.x ? `<button class="del" data-rx="${esc(it.k.slice(2))}" aria-label="Tirar item">${ic('x')}</button>` : ''}</label>` }).join('');
 }
 $('#ckTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ckCat = b.dataset.c; renderCheck() } });
-$('#ckList').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const f = myFam(); if (!f) { e.target.checked = false; openWho(); return } patch('check', f, { done: { [k]: e.target.checked } }) });
+$('#ckList').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const f = myFam(); if (!f) { e.target.checked = false; openWho(); return } patch('check', f, { done: { [k]: e.target.checked } }); const pr = ckProgress(f); if (e.target.checked && pr.total && pr.done >= pr.total) confetti(140, 'pronto') });
 $('#ckList').addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; e.preventDefault(); const f = myFam(); patch('check', f, { extra: { [b.dataset.rx]: { c: '', t: '' } } }) });
 $('#ckAdd').addEventListener('submit', e => { e.preventDefault(); const t = $('#ckIn').value.trim().slice(0, 60); if (!t) return; const f = myFam(); if (!f) { openWho(); return } patch('check', f, { extra: { [uid('i')]: { c: ckCat, t } } }); $('#ckIn').value = '' });
 on('check', () => { renderCheck(); renderAgora() });
@@ -375,7 +375,7 @@ $('#upIn').addEventListener('change', async e => {
    done++; step();
   }
  }
- await Promise.all([worker(), worker()]);
+ await Promise.all([worker(), worker()]); if (ok) window.som && window.som('foto');
  $('#upBar').hidden = true; $('#upFill').style.width = '0'; lbl.style.pointerEvents = ''; lbl.style.opacity = '';
  $('#upMsg').textContent = fail ? `${fail} não ${fail > 1 ? 'foram enviadas' : 'foi enviada'}. Tente de novo com essas.` : '';
  if (ok) { toast(`${ok} ${ok > 1 ? 'fotos' : 'foto'} no mural!`); confettiSmall() }
@@ -383,15 +383,16 @@ $('#upIn').addEventListener('change', async e => {
 on('album', () => { renderAlbum(); renderTiles() });
 
 /* ---------- navegação ---------- */
-const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'turma'];
-const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', turma: 'Quem vai' };
-const TABS = { roteiro: 'rtTabs', amigo: 'amTabs', casa: 'csTabs', contas: 'ctTabs', check: 'ckvTabs' };
+const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'comida', 'sos', 'turma'];
+const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', comida: 'Comida', sos: 'Emergência', turma: 'Quem vai' };
+const TABS = { roteiro: 'rtTabs', amigo: 'amTabs', casa: 'csTabs', comida: 'cmTabs', contas: 'ctTabs', check: 'ckvTabs' };
 let curView = '';
 function markNav() { $$('[data-nav]').forEach(a => { const v = a.dataset.go, sb = a.dataset.sub; a.classList.toggle('on', v === curView && (!sb || !TABS[v] || LS.get('sub:' + TABS[v], '') === sb)) }) }
 function openSide() { $('#side').classList.add('on'); $('#sideShade').hidden = false }
 function closeSide() { $('#side').classList.remove('on'); $('#sideShade').hidden = true }
 function route(v) { v = v || location.hash.slice(1); if (!VIEWS.includes(v)) v = 'inicio'; closeSide(); if (v === curView) { markNav(); return } curView = v; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); $('#topT').textContent = TITLES[v]; markNav(); scrollTo(0, 0); if (v === 'explorar' && !mapDrawn) { drawMap(); mapDrawn = true } }
-function go(v, sub) { const same = v === curView; try { history.replaceState(null, '', '#' + v) } catch (e) {} if (sub && TABS[v]) setSub(TABS[v], sub); route(v); if (same && !sub) scrollTo({ top: 0, behavior: 'smooth' }) }
+const VELHO = { compras: 'comida', churras: 'comida', cardapio: 'comida', sos: 'sos' };
+function go(v, sub) { if (v === 'casa' && VELHO[sub]) { v = VELHO[sub]; if (v === 'sos') sub = '' } const same = v === curView; try { history.replaceState(null, '', '#' + v) } catch (e) {} if (sub && TABS[v]) setSub(TABS[v], sub); route(v); if (same && !sub) scrollTo({ top: 0, behavior: 'smooth' }) }
 addEventListener('hashchange', () => route());
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go, g.dataset.sub) } });
 $('#menuBtn').addEventListener('click', openSide); $('#navMenu').addEventListener('click', openSide); $('#sideShade').addEventListener('click', closeSide);
@@ -467,9 +468,9 @@ function renderTripOut() {
 $('#v-roteiro').addEventListener('input', e => { if (e.target.closest('.trip')) { $('#tOutBox').hidden = $('#tOri').value !== 'OUT'; renderTripOut() } });
 $('#tRoute').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#tRoute button').forEach(x => x.classList.toggle('on', x === b)); const v = readTrip(); renderStops(v); renderTripOut() });
 $('#tStops').addEventListener('change', renderTripOut);
-$('#tSave').addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } const v = readTrip(); const old = S.viagem[f] || {}; await save('viagem', f, { ...v, status: old.status || '', statusTs: old.statusTs || 0, autor: ME, ts: Date.now() }); toast('Viagem salva. O comboio já vê.') });
+$('#tSave').addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } const v = readTrip(); const old = S.viagem[f] || {}; await save('viagem', f, { ...v, status: old.status || '', statusTs: old.statusTs || 0, autor: ME, ts: Date.now() }); toast('Viagem salva. O comboio já vê.'); window.som && window.som('motor') });
 $('#tCopy').addEventListener('click', () => { const v = readTrip(); const r = tripCalc(v, false); copy(`*${famName(myFam() || 'f1')} a caminho de Coroados*\nSaída ${dmy(r.start)} às ${hm(r.start)}\n` + r.pts.slice(1).map(p => `${hm(p.t)} · ${p.n}${p.stop ? ` (${p.stop} min)` : ''}`).join('\n') + `\nRota: ${r.maps}`) });
-$$('[data-st]').forEach(b => b.addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } if (!S.viagem[f]) { await save('viagem', f, { ...readTrip(), autor: ME, ts: Date.now() }) } await patch('viagem', f, { status: b.dataset.st, statusTs: Date.now() }); toast(b.dataset.st === 'estrada' ? 'Boa viagem! O comboio foi avisado.' : 'Chegaram! Abre a cerveja.') }));
+$$('[data-st]').forEach(b => b.addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } if (!S.viagem[f]) { await save('viagem', f, { ...readTrip(), autor: ME, ts: Date.now() }) } await patch('viagem', f, { status: b.dataset.st, statusTs: Date.now() }); toast(b.dataset.st === 'estrada' ? 'Boa viagem! O comboio foi avisado.' : 'Chegaram! Abre a cerveja.'); window.som && window.som(b.dataset.st === 'estrada' ? 'motor' : 'brinde') }));
 function renderConvoy() {
  const fs = turma().familias; const now = Date.now(); const rows = fs.map(f => ({ f, v: S.viagem[f.id] })).map(x => ({ ...x, r: x.v ? tripCalc(x.v, false) : null }));
  $('#convoy').innerHTML = rows.map(({ f, v, r }) => { if (!r) return `<div class="card cv"><div class="k">${ic('car')}${esc(f.nome)}</div><p class="muted" style="margin:6px 0 0">Ainda não montou a viagem.</p></div>`;
@@ -545,7 +546,7 @@ function openRate(pid) {
 }
 on('quero', () => { if (curView === 'explorar') renderX() }); on('aval', () => { if (curView === 'explorar') renderX() });
 $('#roleta').addEventListener('click', () => {
- const b = $('#roleta'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+ const b = $('#roleta'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); window.som && window.som('catraca');
  const pool = D.PLACES.filter(p => ['rest', 'pizza', 'lanche', 'sorvete', 'kids'].includes(p.c) && isOpen(p) === true && km(D.HOUSE, p) < 12);
  setTimeout(() => { if (!pool.length) { $('#roletaTxt').textContent = 'Nada aberto agora por perto. Churrasco em casa, então!'; return } const p = pool[Math.floor(Math.random() * pool.length)]; $('#roletaTxt').textContent = `Deu ${p.n}!`; openSheet(`<p class="k">${ic('dice')}A roleta escolheu</p>` + placeCard(p)) }, 800);
 });
@@ -593,7 +594,7 @@ function renderContas() {
  $('#bal').innerHTML = fs.map(x => { const s = B[x.id].pago - B[x.id].deve; const w = Math.abs(s) / max * 50; return `<div class="r"><span><b>${esc(x.nome)}</b><span class="small muted"> · pagou ${brl(B[x.id].pago)}, parte ${brl(B[x.id].deve)}</span></span><span class="num ${s > .004 ? 'pos' : s < -.004 ? 'neg' : ''}">${s > .004 ? '+' : ''}${brl(s)}</span><div class="bar2"><i style="${s >= 0 ? 'left:50%' : 'right:50%'};width:${w}%;background:${s >= 0 ? 'var(--ok)' : 'var(--bad)'}"></i></div></div>` }).join('');
  const tr = transfers(B, fs);
  $('#trs').innerHTML = tr.length ? tr.map((t, i) => { const pix = (famById(t[1]) || {}).pix; return `<div class="tr"><span class="who">${esc(famName(t[0]))} → ${esc(famName(t[1]))}</span><span class="num">${brl(t[2])}</span><div class="act">${pix ? `<button class="btn ghost sm" data-pix="${esc(t[1])}">${ic('copy')}Pix de ${esc(famName(t[1]).split(' ')[0])}</button>` : `<span class="small muted">Sem chave Pix cadastrada</span>`}<button class="btn sm" data-paid="${i}">${ic('check')}Marcar como pago</button></div></div>` }).join('') : `<p class="muted small">${list('despesas').length ? 'Tudo certo: ninguém deve nada.' : 'Nenhum gasto lançado ainda.'}</p>`;
- $('#trs').onclick = async e => { const p = e.target.closest('[data-paid]'); if (p) { const t = tr[+p.dataset.paid]; const id = uid('p'); await save('acertos', id, { de: t[0], para: t[1], valor: Math.round(t[2] * 100) / 100, ts: Date.now(), autor: ME || '' }); confetti(); toast('Pix registrado', () => remove('acertos', id)) } const x = e.target.closest('[data-pix]'); if (x) copy((famById(x.dataset.pix) || {}).pix || '') };
+ $('#trs').onclick = async e => { const p = e.target.closest('[data-paid]'); if (p) { const t = tr[+p.dataset.paid]; const id = uid('p'); await save('acertos', id, { de: t[0], para: t[1], valor: Math.round(t[2] * 100) / 100, ts: Date.now(), autor: ME || '' }); confetti(140, 'moedas'); toast('Pix registrado', () => remove('acertos', id)) } const x = e.target.closest('[data-pix]'); if (x) copy((famById(x.dataset.pix) || {}).pix || '') };
  const byC = {}; list('despesas').forEach(e => { const c = catOf(e.cat)[0]; byC[c] = (byC[c] || 0) + (+e.valor || 0) }); const cm = Math.max(1, ...Object.values(byC));
  $('#catbars').innerHTML = Object.keys(byC).length ? Object.entries(byC).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const c = catOf(k); return `<div class="r"><span class="small"><b>${esc(c[1])}</b></span><span class="b" style="width:${Math.max(3, v / cm * 100)}%;background:${c[2]}"></span><span class="num small">${brl(v)}</span></div>` }).join('') : '<p class="muted small">Os gastos aparecem aqui por categoria.</p>';
  const byD = {}; D.DAYS.forEach(d => byD[d.d] = 0); list('despesas').forEach(e => { if (byD[e.data] !== undefined) byD[e.data] += +e.valor || 0 }); const dm = Math.max(1, ...Object.values(byD));
@@ -661,7 +662,7 @@ function openExpense(ex) {
    if (e.split === 'valores') { const p = {}; el.querySelectorAll('[data-pf]').forEach(i => { const x = parseVal(i.value); if (x > 0) p[i.dataset.pf] = x }); const s = Object.values(p).reduce((a, b) => a + b, 0); if (Math.abs(s - v) > .009) { toast('A soma das partes precisa bater com o valor'); return } doc.partes = p }
    if (e.split === 'uma') { if (!e.para) { toast('Escolha a família'); return } doc.para = e.para }
    if (rc) doc.rc = rc;
-   const id = ex ? ex.id : uid('d'); const ok = await save('despesas', id, doc); if (ok) { closeSheet(); toast(isNew ? 'Gasto lançado' : 'Gasto atualizado'); if (isNew) confettiSmall() }
+   const id = ex ? ex.id : uid('d'); const ok = await save('despesas', id, doc); if (ok) { closeSheet(); toast(isNew ? 'Gasto lançado' : 'Gasto atualizado'); if (isNew) confetti(40, 'caixa') }
   });
   const dl = g('#eDel'); dl && dl.addEventListener('click', async () => { const keep = clean(ex); await remove('despesas', ex.id); closeSheet(); toast('Gasto apagado', () => save('despesas', ex.id, keep)) });
   setTimeout(() => g('#eVal').focus(), 80);
@@ -673,7 +674,7 @@ on('despesas', () => { renderContas(); renderAgora() }); on('acertos', renderCon
 on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMe(); fillCasa() });
 
 /* ---------- confete ---------- */
-function confetti(n = 140) { if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
+function confetti(n = 140, s) { window.som && window.som(s || (n > 100 ? 'festa' : 'boa')); if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
 const confettiSmall = () => confetti(40);
 
 /* ---------- amigo secreto ---------- */
@@ -742,7 +743,7 @@ function renderRv() {
 }
 $('#rvGo').addEventListener('click', () => {
  const ord = rvOrder(); if (rvI < 0) { rvI = 0; renderRv(); return }
- if ($('#rvGo').dataset.stage === 'ask') { const rec = ord[rvI]; const giver = Object.keys(pairsOf(rvG)).find(k => pairsOf(rvG)[k] === rec); const st = $('#rvStage'); st.classList.add('drum'); setTimeout(() => { st.classList.remove('drum'); const ok = guessOf(rec) && guessOf(rec) === giver; rvDone.add(rec); renderScore(); st.innerHTML = `<p class="muted">${esc(rec)} foi tirado por</p><p class="a">${esc(giver)}</p>${guessOf(rec) ? `<p>${ok ? '<span class="pill ok">Palpite certeiro! +1 ponto</span>' : '<span class="pill no">Errou o palpite</span>'}</p>` : ''}`; confetti(ok ? 160 : 70) }, RM ? 0 : 1400); $('#rvGo').dataset.stage = 'next'; $('#rvGo').textContent = 'Próximo'; return }
+ if ($('#rvGo').dataset.stage === 'ask') { const rec = ord[rvI]; const giver = Object.keys(pairsOf(rvG)).find(k => pairsOf(rvG)[k] === rec); const st = $('#rvStage'); st.classList.add('drum'); if (!RM) window.som && window.som('suspense'); setTimeout(() => { st.classList.remove('drum'); const ok = guessOf(rec) && guessOf(rec) === giver; rvDone.add(rec); renderScore(); st.innerHTML = `<p class="muted">${esc(rec)} foi tirado por</p><p class="a">${esc(giver)}</p>${guessOf(rec) ? `<p>${ok ? '<span class="pill ok">Palpite certeiro! +1 ponto</span>' : '<span class="pill no">Errou o palpite</span>'}</p>` : ''}`; confetti(ok ? 160 : 70, ok ? 'palmasG' : 'palmas') }, RM ? 0 : 1400); $('#rvGo').dataset.stage = 'next'; $('#rvGo').textContent = 'Próximo'; return }
  rvI++; renderRv();
 });
 $('#rvReset').addEventListener('click', () => { rvI = -1; rvDone.clear(); renderRv(); renderScore() });
@@ -751,7 +752,7 @@ function renderScore() { const rows = []; ['adultos', 'criancas'].forEach(g => {
 /* roleta */
 let wheelRot = 0;
 function drawWheel() { const n = D.DESAFIOS.length, cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#c95f86', '#2e9a73']; let s = ''; for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2; s += `<path d="M0 0L${(96 * Math.cos(a0)).toFixed(2)} ${(96 * Math.sin(a0)).toFixed(2)}A96 96 0 0 1 ${(96 * Math.cos(a1)).toFixed(2)} ${(96 * Math.sin(a1)).toFixed(2)}Z" fill="${cols[i % cols.length]}" stroke="#fff" stroke-width="1.5"/><text x="${(62 * Math.cos((a0 + a1) / 2)).toFixed(1)}" y="${(62 * Math.sin((a0 + a1) / 2)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" style="font:800 13px Plus Jakarta Sans,sans-serif;fill:#fff">${i + 1}</text>` } s += '<circle r="16" fill="#fff"/><circle r="7" fill="#e8664d"/>'; $('#wheel').innerHTML = s }
-$('#spin').addEventListener('click', () => { const n = D.DESAFIOS.length; const k = Math.floor(Math.random() * n); wheelRot += 360 * 5 + (360 - (k + .5) * 360 / n) - (wheelRot % 360); $('#wheel').style.transform = `rotate(${wheelRot}deg)`; $('#dare').textContent = '…'; setTimeout(() => { $('#dare').textContent = D.DESAFIOS[k]; confettiSmall() }, RM ? 0 : 3200) });
+$('#spin').addEventListener('click', () => { const n = D.DESAFIOS.length; const k = Math.floor(Math.random() * n); wheelRot += 360 * 5 + (360 - (k + .5) * 360 / n) - (wheelRot % 360); $('#wheel').style.transform = `rotate(${wheelRot}deg)`; $('#dare').textContent = '…'; setTimeout(() => { $('#dare').textContent = D.DESAFIOS[k]; confetti(40, 'ding') }, RM ? 0 : 3200); if (!RM) window.som && window.som('roleta') });
 $('#beers').innerHTML = D.BEERS.map(b => `<div class="card"><div class="k">${ic('beer')}${esc(b[2])}</div><h3>${esc(b[0])}</h3><p style="margin:6px 0 0">${esc(b[1])}</p></div>`).join('');
 on('amigo', () => { renderAm(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderAgora() });
 document.addEventListener('click', e => { if (e.target.closest('[data-who]')) openWho() });
@@ -783,7 +784,7 @@ function churras() {
  churrasList = rows.map(r => r[0].split(' (')[0] + ' ' + r[1]); $('#cT').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')
 }
 $('#cPeople').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; const p = person(b.dataset.ch); if (!p) return; const k = b.dataset.k, cur = chOf(p)[k]; patch('config', 'churras', { m: { [slug(p.n)]: { [k]: (cur + 1) % 4 } } }) });
-$('#cAdd').addEventListener('click', async () => { for (const t of churrasList) await save('compras', uid('c'), { txt: 'Churrasco: ' + t, ok: false, ts: Date.now() }); toast('Itens na lista do mercado'); setSub('csTabs', 'compras') });
+$('#cAdd').addEventListener('click', async () => { for (const t of churrasList) await save('compras', uid('c'), { txt: 'Churrasco: ' + t, ok: false, ts: Date.now() }); toast('Itens na lista do mercado'); setSub('cmTabs', 'compras') });
 function renderComp() { const L = list('compras').filter(x => x.txt).sort((a, b) => (a.ok - b.ok) || ((a.ts || 0) - (b.ts || 0))); const pend = L.filter(x => !x.ok).length; $('#cList').innerHTML = L.length ? `<p class="small muted" style="margin:6px 0">${pend} para pegar · ${L.length - pend} no carrinho</p>` + L.map(x => `<label class="it ${x.ok ? 'done' : ''}"><input type="checkbox" data-id="${esc(x.id)}" ${x.ok ? 'checked' : ''}><span>${esc(x.txt)}</span><button class="del" data-rmc="${esc(x.id)}" aria-label="Tirar ${esc(x.txt)}">${ic('x')}</button></label>`).join('') : '<div class="empty">Lista vazia. Toque nas sugestões ou escreva um item.</div>' }
 $('#sug').innerHTML = D.SUG.map(s => `<button type="button">+ ${esc(s)}</button>`).join('');
 $('#sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) save('compras', uid('c'), { txt: b.textContent.slice(2), ok: false, ts: Date.now() }) });
