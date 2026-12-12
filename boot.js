@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const SB = 'https://pylbhcftpnpaulllizgx.supabase.co', KEY = 'sb_publishable_duEGqkS_SGllUWDGIC9UFA_Pc_YG9dL', DATA = 'base/data-v6.json', BUCKET = 'confraria';
+const SB = 'https://pylbhcftpnpaulllizgx.supabase.co', KEY = 'sb_publishable_duEGqkS_SGllUWDGIC9UFA_Pc_YG9dL', DATA = 'base/data-v7.json', BUCKET = 'confraria';
 const ls = { get(k) { try { return localStorage.getItem('cotb:' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('cotb:' + k, v) } catch (e) {} }, del(k) { try { localStorage.removeItem('cotb:' + k) } catch (e) {} } };
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
 const $ = id => document.getElementById(id);
@@ -37,7 +37,7 @@ function open(D, code, pasta) {
  document.body.classList.remove('boot'); $('gate').hidden = true;
 }
 async function getData(pasta) {
- ls.del('data:base/data-v2.json'); ls.del('data:base/data-v3.json'); ls.del('data:base/data-v4.json'); ls.del('data:base/data-v5.json');
+ ls.del('data:base/data-v2.json'); ls.del('data:base/data-v3.json'); ls.del('data:base/data-v4.json'); ls.del('data:base/data-v5.json'); ls.del('data:base/data-v6.json');
  const ck = 'data:' + DATA; let c = null; try { c = JSON.parse(ls.get(ck) || 'null') } catch (e) {}
  if (c) return c;
  const r = await fetch(SB + '/storage/v1/object/public/' + BUCKET + '/' + pasta + '/' + DATA); if (!r.ok) throw new Error('dados');
