@@ -1121,7 +1121,7 @@ $('#cCp').addEventListener('click', () => copy('*Mercado Coroados*\n' + list('co
 on('compras', () => { renderComp(); renderTiles() });
 /* ---------- despensa: levar de casa ou comprar lá ---------- */
 const DP_UN = ['unidade', 'pacote', 'kg', 'litro', 'garrafa', 'frasco', 'rolo', 'caixa', 'lata', 'sachê', 'kit'];
-const DP_ST = { casa: 'Vem de casa', parcial: 'Falta parte', la: 'Comprar lá', aberto: 'Em aberto' };
+const DP_ST = { casa: 'Alguém leva', la: 'Comprar lá', aberto: 'Em aberto' };
 const dpCfg = () => S.config.despensa || {};
 const dpQtd = (q, u) => { const w = String(u || 'unidade').split(' '); if (q !== 1 && !/^(kg|g|l|ml)$/i.test(w[0]) && !/s$/.test(w[0])) w[0] += 's'; return q + ' ' + w.join(' ') };
 const dpNome = p => p.n.replace(/ \(.*\)/, '');
@@ -1135,36 +1135,37 @@ function dpDe(it) {
  const p = (dpCfg().p || {})[it.key] || {}, lev = [], la = [];
  Object.entries(p).forEach(([sl, v]) => { const pe = PEOPLE.find(x => slug(x.n) === sl); if (!pe) return; if (v === 'la') la.push(pe); else if (v && +v.q > 0) lev.push({ p: pe, q: +v.q }) });
  const tot = lev.reduce((a, x) => a + x.q, 0), meu = ME ? p[slug(ME)] : null;
- return { lev, la, tot, falta: Math.max(0, it.m - tot), st: tot >= it.m ? 'casa' : tot > 0 ? 'parcial' : la.length ? 'la' : 'aberto', meuQ: meu && meu !== 'la' ? +meu.q || 0 : 0, meuLa: meu === 'la', merc: (dpCfg().k || {})[it.key] || null };
+ return { lev, la, tot, st: tot > 0 ? 'casa' : la.length ? 'la' : 'aberto', meuQ: meu && meu !== 'la' ? +meu.q || 0 : 0, meuLa: meu === 'la', merc: (dpCfg().k || {})[it.key] || null };
 }
 const dpMeus = () => ME ? dpItens().filter(it => { const r = dpDe(it); return r.meuQ || r.meuLa }).length : 0;
 const dpDaFamilia = f => dpItens().map(it => { const lev = dpDe(it).lev.filter(x => x.p.f === f); return lev.length ? { t: it.t, q: lev.reduce((a, x) => a + x.q, 0), u: it.u, quem: lev.map(x => dpNome(x.p)) } : null }).filter(Boolean);
-const dpPraMercado = () => dpItens().map(it => ({ it, r: dpDe(it) })).filter(x => x.r.falta > 0 && !x.r.merc);
+const dpPraMercado = () => dpItens().map(it => ({ it, r: dpDe(it) })).filter(x => !x.r.tot && !x.r.merc);
 function renderDesp() {
  const el = $('#dpList'); if (!el) return; const R = dpItens().map(it => ({ it, r: dpDe(it) })), n = st => R.filter(x => x.r.st === st).length;
- $('#dpSum').innerHTML = ['casa', 'parcial', 'la', 'aberto'].map(st => `<div class="${st}"><b>${n(st)}</b><span>${DP_ST[st]}</span></div>`).join('');
+ $('#dpSum').innerHTML = ['casa', 'la', 'aberto'].map(st => `<div class="${st}"><b>${n(st)}</b><span>${DP_ST[st]}</span></div>`).join('');
  let g = '';
  el.innerHTML = R.map(({ it, r }) => {
   const head = it.g !== g ? `<p class="casag">${esc(it.g)}</p>` : ''; g = it.g;
   const quem = r.lev.map(x => `<span class="dpc">${av(x.p.n)}${esc(dpNome(x.p))} <b>${x.q}</b></span>`).join('') + (r.la.length ? `<span class="dpc la">${ic('cart')}Comprar lá: ${esc(r.la.map(dpNome).join(', '))}</span>` : '');
   const acoes = r.meuQ ? `<div class="dpst"><button type="button" data-dpm aria-label="Levar menos ${esc(it.t)}">−</button><b>Levo ${esc(dpQtd(r.meuQ, it.u))}</b><button type="button" data-dpp aria-label="Levar mais ${esc(it.t)}">+</button></div><button type="button" class="btn ghost sm" data-dpc>Comprar lá</button>` : `<button type="button" class="btn sm" data-dpl>${ic('car')}Eu levo</button><button type="button" class="btn ghost sm${r.meuLa ? ' on' : ''}" data-dpc aria-pressed="${r.meuLa}">${ic(r.meuLa ? 'check' : 'cart')}Comprar lá</button>`;
-  return `${head}<div class="dp ${r.st}" data-k="${esc(it.key)}"><div class="dph"><div><b>${esc(it.t)}</b><span>Para a casa: ${esc(dpQtd(it.m, it.u))}${r.tot ? ` · de casa: ${r.tot}` : ''}</span></div><em>${r.st === 'parcial' ? 'Faltam ' + r.falta : DP_ST[r.st]}</em><button type="button" class="mled" data-dpe aria-label="Editar ${esc(it.t)}">${ic('edit')}</button></div>${r.tot ? `<div class="dpbar"><i style="width:${Math.min(100, Math.round(r.tot / it.m * 100))}%"></i></div>` : ''}${quem ? `<div class="dpq">${quem}</div>` : ''}${r.merc ? `<p class="dpmk">${ic('check')}Na lista do mercado: ${esc(dpQtd(+r.merc.q || 1, it.u))}</p>` : ''}<div class="dpa">${acoes}</div></div>`
+  const conta = [r.tot ? `<b class="c">De casa: ${esc(dpQtd(r.tot, it.u))}</b>` : '', r.la.length ? `<b class="l">Comprar lá: ${r.la.length} ${r.la.length > 1 ? 'votos' : 'voto'}</b>` : ''].filter(Boolean).join(' · ');
+  return `${head}<div class="dp ${r.st}" data-k="${esc(it.key)}"><div class="dph"><div><b>${esc(it.t)}</b><span>${conta || 'Unidade: ' + esc(it.u) + '. Ninguém respondeu ainda.'}</span></div><button type="button" class="mled" data-dpe aria-label="Editar ${esc(it.t)}">${ic('edit')}</button></div>${quem ? `<div class="dpq">${quem}</div>` : ''}${r.merc ? `<p class="dpmk">${ic('check')}Na lista do mercado</p>` : ''}<div class="dpa">${acoes}</div></div>`
  }).join('') || '<div class="empty">Lista vazia. Inclua o primeiro item.</div>';
  const fora = dpItens(true).filter(i => i.fora).length; $('#dpFora').hidden = !fora; $('#dpFora').innerHTML = fora ? `<button type="button" class="lk" id="dpTir">${fora} ${fora > 1 ? 'itens tirados' : 'item tirado'}: ver e restaurar</button>` : '';
  const pm = dpPraMercado(), ja = R.filter(x => x.r.merc).length, antes = spDay() < '2026-12-16';
- $('#dpFimTx').textContent = (antes ? 'Combinado: a turma responde até quarta, 16/12, junto com o cardápio. Depois, o que não vier de casa vai para a lista do mercado.' : 'O que não vier de casa vai para a lista do mercado, só com a quantidade que falta.') + (ja ? ` Já estão lá: ${ja}.` : '');
+ $('#dpFimTx').textContent = (antes ? 'Combinado: a turma responde até quarta, 16/12, junto com o cardápio. Depois, o que ninguém levar de casa vai para a lista do mercado.' : 'O que ninguém levar de casa vai para a lista do mercado.') + (ja ? ` Já estão lá: ${ja}.` : '');
  $('#dpMerc').disabled = !pm.length; $('#dpMerc').innerHTML = pm.length ? `${ic('cart')}Mandar ${pm.length} ${pm.length > 1 ? 'itens' : 'item'} para o mercado` : 'Nada para mandar ao mercado';
 }
 function dpEditar(key) {
  const it = key ? dpItens(true).find(i => i.key === key) : null; if (key && !it) return; const un = it && !DP_UN.includes(it.u) ? [it.u].concat(DP_UN) : DP_UN;
- openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>${it ? 'Editar item' : 'Incluir item'}</h3><p class="muted small" style="margin:0 0 12px">Vale para todos na hora.</p><form id="dpF" class="erf"><label>Item<input class="inp" id="dpN" maxlength="40" value="${it ? esc(it.t) : ''}" placeholder="Ex.: Maionese" required></label><label>Unidade<select class="inp" id="dpU">${un.map(u => `<option${it && it.u === u ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select></label><label>Quanto a casa precisa<input class="inp" id="dpM" type="number" inputmode="numeric" min="1" max="99" value="${it ? it.m : 1}" required></label><div class="fpgb"><button class="btn">Salvar</button>${it && it.base && it.ed ? '<button type="button" class="btn ghost" id="dpRes">Voltar ao original</button>' : ''}${it ? '<button type="button" class="btn ghost" id="dpDel">Tirar da lista</button>' : ''}</div></form>`, el => {
+ openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>${it ? 'Editar item' : 'Incluir item'}</h3><p class="muted small" style="margin:0 0 12px">Vale para todos na hora.</p><form id="dpF" class="erf"><label>Item<input class="inp" id="dpN" maxlength="40" value="${it ? esc(it.t) : ''}" placeholder="Ex.: Maionese" required></label><label>Unidade<select class="inp" id="dpU">${un.map(u => `<option${it && it.u === u ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select></label><div class="fpgb"><button class="btn">Salvar</button>${it && it.base && it.ed ? '<button type="button" class="btn ghost" id="dpRes">Voltar ao original</button>' : ''}${it ? '<button type="button" class="btn ghost" id="dpDel">Tirar da lista</button>' : ''}</div></form>`, el => {
   el.querySelector('#dpF').addEventListener('submit', ev => {
-   ev.preventDefault(); const t = el.querySelector('#dpN').value.trim().slice(0, 40), u = el.querySelector('#dpU').value, m = Math.max(1, Math.min(99, Math.round(+el.querySelector('#dpM').value) || 1)); if (!t) return;
+   ev.preventDefault(); const t = el.querySelector('#dpN').value.trim().slice(0, 40), u = el.querySelector('#dpU').value; if (!t) return;
    if (dpItens().some(i => i.key !== key && i.t.toLowerCase() === t.toLowerCase())) { toast('Esse item já está na lista'); return }
    closeSheet();
-   if (!it) { if (Object.values(dpCfg().n || {}).filter(v => v && v.t).length >= 40) { toast('A lista já tem muitos itens incluídos'); return } patch('config', 'despensa', { n: { [uid('i')]: { t, u, m, ...cardReg() } } }); toast('Item incluído na despensa'); return }
-   if (t === it.t && u === it.u && m === it.m) return;
-   if (it.base) patch('config', 'despensa', { e: { [key]: t === it.t0 && u === it.u0 && m === it.m0 ? '' : { t, u, m, ...cardReg() } } }); else patch('config', 'despensa', { n: { [it.id]: { t, u, m } } });
+   if (!it) { if (Object.values(dpCfg().n || {}).filter(v => v && v.t).length >= 40) { toast('A lista já tem muitos itens incluídos'); return } patch('config', 'despensa', { n: { [uid('i')]: { t, u, ...cardReg() } } }); toast('Item incluído na despensa'); return }
+   if (t === it.t && u === it.u) return;
+   if (it.base) patch('config', 'despensa', { e: { [key]: t === it.t0 && u === it.u0 ? '' : { t, u, ...cardReg() } } }); else patch('config', 'despensa', { n: { [it.id]: { t, u } } });
    toast('Item atualizado');
   });
   const res = el.querySelector('#dpRes'); if (res) res.addEventListener('click', () => { closeSheet(); patch('config', 'despensa', { e: { [key]: '' } }); toast('Item de volta ao original') });
@@ -1177,9 +1178,9 @@ function dpTirados() {
 }
 function dpMandar() {
  const pm = dpPraMercado(); if (!pm.length || !cardQuem()) return; const antes = spDay() < '2026-12-16';
- openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>Mandar para a lista do mercado</h3><p class="muted small" style="margin:0 0 10px">${antes ? 'A turma ainda pode responder até quarta, 16/12. Se mandar agora, vai o que falta neste momento.' : 'Vai só a quantidade que ninguém disse que leva.'}</p><ul class="ul">${pm.map(x => `<li>${esc(x.it.t)}: ${esc(dpQtd(x.r.falta, x.it.u))}</li>`).join('')}</ul><div class="fpgb" style="margin-top:14px"><button type="button" class="btn" id="dpOk">Mandar ${pm.length} ${pm.length > 1 ? 'itens' : 'item'}</button><button type="button" class="btn ghost" id="dpNo">Agora não</button></div>`, el => {
+ openSheet(`<p class="k">${ic('cart')}Despensa</p><h3>Mandar para a lista do mercado</h3><p class="muted small" style="margin:0 0 10px">${antes ? 'A turma ainda pode responder até quarta, 16/12. Se mandar agora, vai o que ninguém disse que leva até este momento.' : 'Vai o que ninguém disse que leva de casa.'}</p><ul class="ul">${pm.map(x => `<li>${esc(x.it.t)}</li>`).join('')}</ul><div class="fpgb" style="margin-top:14px"><button type="button" class="btn" id="dpOk">Mandar ${pm.length} ${pm.length > 1 ? 'itens' : 'item'}</button><button type="button" class="btn ghost" id="dpNo">Agora não</button></div>`, el => {
   el.querySelector('#dpNo').addEventListener('click', closeSheet);
-  el.querySelector('#dpOk').addEventListener('click', async () => { closeSheet(); const k = {}; for (const x of pm) { await save('compras', uid('c'), { txt: `${x.it.t}: ${dpQtd(x.r.falta, x.it.u)}`, ok: false, ts: Date.now() }); k[x.it.key] = { q: x.r.falta, ...cardReg() } } await patch('config', 'despensa', { k }); toast(`${pm.length} ${pm.length > 1 ? 'itens' : 'item'} na lista do mercado`) });
+  el.querySelector('#dpOk').addEventListener('click', async () => { closeSheet(); const k = {}; for (const x of pm) { await save('compras', uid('c'), { txt: x.it.t, ok: false, ts: Date.now() }); k[x.it.key] = cardReg() } await patch('config', 'despensa', { k }); toast(`${pm.length} ${pm.length > 1 ? 'itens' : 'item'} na lista do mercado`) });
  });
 }
 $('#dpList').addEventListener('click', e => {

@@ -757,7 +757,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="subtabs" id="cmTabs"><button data-t="cardapio">Cardápio</button><button data-t="despensa">Despensa</button><button data-t="churras">Churrasco</button><button data-t="compras">Mercado</button></div>
   <div class="pane" data-p="cardapio"><div class="card" id="votoTopo" style="margin-bottom:14px"></div><div class="grid" id="menu"></div></div>
   <div class="pane" data-p="despensa" hidden><div class="cols">
-   <div class="card" id="dpCard"><div class="k"><svg class="ic"><use href="#i-cart"/></svg>Despensa da casa</div><h3>Levar de casa ou comprar lá?</h3><p class="small muted" style="margin:4px 0 12px">Em cada item, diga quanto você leva de casa ou marque que prefere comprar em Coroados. Todo mundo vê o resultado na hora.</p><div class="dpsum" id="dpSum"></div><div id="dpList"></div><button type="button" class="mladd" id="dpAdd"><svg class="ic"><use href="#i-plus"/></svg>Incluir item</button><p class="small muted" id="dpFora" style="margin:10px 0 0" hidden></p></div>
+   <div class="card" id="dpCard"><div class="k"><svg class="ic"><use href="#i-cart"/></svg>Despensa da casa</div><h3>Levar de casa ou comprar lá?</h3><p class="small muted" style="margin:4px 0 12px">Em cada item, diga quanto você leva de casa ou marque que prefere comprar em Coroados. O app soma o que já está prometido.</p><div class="dpsum" id="dpSum"></div><div id="dpList"></div><button type="button" class="mladd" id="dpAdd"><svg class="ic"><use href="#i-plus"/></svg>Incluir item</button><p class="small muted" id="dpFora" style="margin:10px 0 0" hidden></p></div>
    <div class="card" id="dpFim"><h3>Fechar a lista</h3><p class="small muted" style="margin:4px 0 12px" id="dpFimTx"></p><button type="button" class="btn" id="dpMerc"></button></div>
   </div></div>
   <div class="pane" data-p="churras" hidden><div class="card"><h3>Calculadora de churrasco</h3><p class="small muted" style="margin:4px 0 12px">Toque nos botões de cada pessoa para dizer quanto ela come e quanto bebe de cerveja. Vale para todo mundo da turma. Conta para um churrasco de noite.</p><div class="cpp" id="cPeople"></div><p class="cps" id="cSum"></p><table id="cT"></table><div class="row"><button class="btn coral" id="cAdd"><svg class="ic"><use href="#i-cart"/></svg>Mandar para a lista do mercado</button></div></div></div>
@@ -1240,12 +1240,12 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .casag{margin:12px 0 2px;font-size:12.5px;font-weight:800;color:var(--deep);text-transform:uppercase;letter-spacing:.04em}
 
 /* ---------- despensa: levar de casa ou comprar lá ---------- */
-.dpsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.dpsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .dpsum div{display:grid;gap:1px;justify-items:center;padding:8px 4px;border-radius:14px;background:var(--bg);text-align:center}
 .dpsum b{font:800 20px var(--disp);line-height:1.1}.dpsum span{font-size:11px;font-weight:700;color:var(--mute);line-height:1.15}
 .dpsum .casa b{color:#2f9a62}.dpsum .parcial b{color:#c98a12}.dpsum .la b{color:var(--deep)}.dpsum .aberto b{color:var(--mute)}
 .dp{padding:12px 0;border-top:1px solid var(--line)}.casag+.dp{border-top:0;padding-top:6px}
-.dph{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.dph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .dph>div{display:grid;gap:1px;min-width:0}.dph b{font-size:15px;line-height:1.25}.dph span{font-size:12.5px;color:var(--mute)}
 .dph em{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
 .dp.casa .dph em{background:rgba(47,154,98,.14);color:#237a4d}.dp.parcial .dph em{background:rgba(232,163,23,.18);color:#8a5d06}.dp.la .dph em{background:var(--tint);color:var(--deep2)}
@@ -1273,11 +1273,12 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .cked:hover,.cked:focus-visible{opacity:1;background:var(--bg);color:var(--deep)}
 .cesc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cesc button{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font:700 13.5px var(--font);color:var(--ink);cursor:pointer}
 .cesc button.on{border-color:var(--deep);background:var(--tint);color:var(--deep2)}
+.dph span b{font-size:12.5px;font-weight:800}.dph span b.c{color:#237a4d}.dph span b.l{color:var(--deep2)}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=f1519071"></script>
-<script src="app.js?v=e72e34a3"></script>
+<script src="guia.js?v=d0b6d1fe"></script>
+<script src="app.js?v=466b74f4"></script>
 <script src="boot.js?v=69529d44"></script>
 </body>
 </html>
