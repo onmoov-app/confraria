@@ -973,8 +973,18 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .abpu{border:0;background:none;padding:10px 14px;color:#fff;font:700 15px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .abx{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;border:0;border-radius:99px;padding:9px 16px;background:rgba(255,255,255,.92);color:var(--ink);font:800 14px var(--font);cursor:pointer}
 .abx[hidden]{display:none}
+
+/* ---------- som da capa ---------- */
+.sombtn{position:absolute;z-index:4;right:12px;bottom:52px;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 4px 14px rgba(8,60,80,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sombtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sombtn svg path:first-child{fill:currentColor}
+.sombtn .s0{display:none}.sombtn.off .s0{display:inline}.sombtn.off .s1{display:none}
+.sombtn.off{background:rgba(255,255,255,.72);color:#5b7178}
+.sombtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:699px){.sombtn{bottom:88px}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
+<script src="som.js?v=0ebfc9e5"></script>
 <script src="app.js?v=2897783c"></script>
 <script src="boot.js?v=176dfc8d"></script>
 </body>
