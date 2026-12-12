@@ -385,8 +385,8 @@ $('#upIn').addEventListener('change', async e => {
 on('album', () => { renderAlbum(); renderTiles() });
 
 /* ---------- navegação ---------- */
-const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'comida', 'sos', 'turma'];
-const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', comida: 'Comida', sos: 'Emergência', turma: 'Quem vai' };
+const VIEWS = ['inicio', 'roteiro', 'clima', 'explorar', 'contas', 'check', 'fotos', 'amigo', 'casa', 'comida', 'sos', 'turma', 'guia'];
+const TITLES = { inicio: 'Confraria on the Beach', roteiro: 'Roteiro', clima: 'Tempo', explorar: 'Explorar', contas: 'Contas', check: 'Checklist', fotos: 'Fotos', amigo: 'Amigo secreto', casa: 'Casa', comida: 'Comida', sos: 'Emergência', turma: 'Quem vai', guia: 'Guia do app' };
 const TABS = { roteiro: 'rtTabs', amigo: 'amTabs', casa: 'csTabs', comida: 'cmTabs', contas: 'ctTabs', check: 'ckvTabs' };
 let curView = '';
 function markNav() { $$('[data-nav]').forEach(a => { const v = a.dataset.go, sb = a.dataset.sub; a.classList.toggle('on', v === curView && (!sb || !TABS[v] || LS.get('sub:' + TABS[v], '') === sb)) }) }
@@ -963,6 +963,7 @@ function abertura(forcar) {
 function renderAll() { renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
+window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });
 route();
 if (!abertura()) { if (!ME) setTimeout(() => openWho(true), 1800) }
 connect();

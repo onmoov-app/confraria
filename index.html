@@ -487,6 +487,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
  <div class="brand"><img src="poster.jpg" alt=""><div><b>Confraria on the Beach</b><span>18 a 23 de dezembro</span></div></div>
  <nav>
   <a href="#inicio" data-go="inicio" data-nav><svg class="ic"><use href="#i-home"/></svg>Início</a>
+  <a href="#guia" data-go="guia" data-nav><svg class="ic"><use href="#i-book"/></svg>Guia do app</a>
   <h5>A viagem</h5>
   <a href="#roteiro" data-go="roteiro" data-nav><svg class="ic"><use href="#i-sunset"/></svg>Roteiro</a>
   <a href="#clima" data-go="clima" data-nav><svg class="ic"><use href="#i-w-parcial"/></svg>Tempo</a>
@@ -577,6 +578,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 </header>
 
  <div class="wrap home">
+  <div class="card guiaof" id="guiaOf" hidden><div><b>Primeira vez por aqui?</b><p>Veja em um minuto o que dá pra fazer no app.</p></div><div class="gzb"><button class="btn sm" data-tour="geral">Fazer o tour</button><button class="btn ghost sm" id="guiaNao">Agora não</button></div></div>
   <div class="hrow">
    <button class="card tile" data-go="roteiro" data-sub="prog"><div class="k"><svg class="ic"><use href="#i-clock"/></svg><span id="cdTxt">Faltam</span></div><div class="cd" id="cd"><div><b id="cdD">0</b><span>dias</span></div><div><b id="cdH">00</b><span>horas</span></div><div><b id="cdM">00</b><span>min</span></div></div></button>
    <button class="card tile" data-go="clima" id="wxMini"></button>
@@ -704,7 +706,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
 
 <section class="view" id="v-fotos" hidden>
  <div class="wrap">
-  <div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2>Fotos</h2><p id="fotosSub">O mural da turma.</p></div><label class="btn coral" id="upLbl" hidden><svg class="ic"><use href="#i-camera"/></svg>Adicionar fotos<input type="file" id="upIn" accept="image/*" multiple hidden></label></div>
+  <div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2>Fotos</h2><p id="fotosSub">O mural da turma.</p></div><label class="btn coral" id="upLbl"><svg class="ic"><use href="#i-camera"/></svg>Adicionar fotos<input type="file" id="upIn" accept="image/*" multiple hidden></label></div>
   <div class="upbar" id="upBar" hidden><i id="upFill"></i></div><p class="small muted" id="upMsg"></p>
   <div class="gfotos" id="gfotos" style="margin-top:12px"></div>
   <div class="allg" id="mural"></div>
@@ -766,6 +768,14 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
  </div>
 </section>
 
+<section class="view" id="v-guia" hidden>
+ <div class="wrap">
+  <div class="ph"><h2>Guia do app</h2><p>O que dá pra fazer aqui. Ninguém precisa usar tudo: veja o que ajuda a sua família.</p></div>
+  <button class="guiatour" data-tour="geral"><svg class="ic"><use href="#i-compass"/></svg><span><b>Tour rápido</b><span>Um minuto para conhecer o Início, o Menu e onde fica cada coisa.</span></span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+  <div class="guial" id="guiaList"></div>
+  <p class="small muted" style="margin-top:14px">O guia só mostra as telas. Durante o passo a passo nada é marcado, lançado ou enviado.</p>
+ </div>
+</section>
 <section class="view" id="v-turma" hidden>
  <div class="wrap">
   <div class="ph"><h2>Quem vai</h2><p>Quatro famílias, oito adultos e sete crianças. Toque em alguém para escolher a foto.</p></div>
@@ -1072,10 +1082,42 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 #tCusto .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #tCusto .stat b{font-size:clamp(14px,4vw,19px);white-space:nowrap}
 .btn[hidden],.side .inv[hidden]{display:none!important}
+
+/* ---------- guia do app e passo a passo ---------- */
+.guiatour{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-top:14px;padding:16px 18px;border-radius:var(--r);border:0;color:#fff;background:linear-gradient(135deg,var(--coral),#f08a3c);box-shadow:0 4px 0 #c4442b;cursor:pointer;font:inherit}
+.guiatour:active{transform:translateY(2px);box-shadow:0 2px 0 #c4442b}
+.guiatour b{display:block;font-family:var(--disp);font-size:19px}.guiatour span span{font-size:14px;line-height:1.35;display:block;margin-top:2px}
+.guiatour>span{flex:1;min-width:0}.guiatour .ic{width:30px;height:30px;flex:none}.guiatour .chev{width:20px;height:20px}
+.guial{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){.guial{grid-template-columns:1fr 1fr}}
+.gz{display:flex;gap:14px;align-items:flex-start;padding:14px}
+.gzi{flex:none;width:64px;height:64px;border-radius:18px;overflow:hidden;border:2.5px solid #fffdf6;box-shadow:0 3px 0 rgba(150,105,40,.22);display:grid;place-items:center;background:var(--tint);color:var(--deep)}
+.gzi img{width:100%;height:auto;align-self:start;display:block}.gzi .ic{width:28px;height:28px}
+.gzt{min-width:0;flex:1}.gzt b{font-family:var(--disp);font-size:17px}.gzt p{font-size:14px;color:var(--mute);margin:2px 0 10px;line-height:1.35}
+.gzb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gzok{display:inline-flex;gap:4px;align-items:center;font:700 12.5px var(--font);color:#2f9a62}.gzok .ic{width:15px;height:15px}
+.guiaof{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px}.guiaof[hidden]{display:none}
+.guiaof>div:first-child{flex:1;min-width:180px}.guiaof b{font-family:var(--disp);font-size:17px}.guiaof p{font-size:14px;color:var(--mute);margin-top:2px}
+.tg{position:fixed;inset:0;z-index:90;touch-action:none}.tg[hidden]{display:none}
+.tgh{position:fixed;box-shadow:0 0 0 3px #fff,0 0 0 200vmax rgba(9,32,52,.68);transition:left .3s,top .3s,width .3s,height .3s,border-radius .3s,background .2s;cursor:pointer}
+.tg.tgs .tgh{box-shadow:0 0 0 200vmax rgba(9,32,52,.68)}
+.tg.tgw .tgh{background:rgba(9,32,52,.68);box-shadow:0 0 0 200vmax rgba(9,32,52,.68)}
+.tgc{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:12px 16px 14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transition:opacity .2s}
+.tg.tgw .tgc{opacity:0}
+.tgc.up{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+.tgc.mid{bottom:auto;top:50%;transform:translateY(-50%)}
+.tgk{display:flex;justify-content:space-between;align-items:center;font:700 12.5px var(--font);color:var(--mute)}
+#tgX{border:0;background:none;color:var(--mute);font:700 13px var(--font);padding:6px 2px;cursor:pointer;text-decoration:underline}
+.tgc h4{font-family:var(--disp);font-size:20px;line-height:1.15;margin:2px 0 4px;color:var(--ink)}
+.tgc p{font-size:15px;line-height:1.4;color:var(--ink)}
+.tgb{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tgd{display:flex;gap:5px;margin-right:auto}.tgd i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tgd i.on{background:var(--coral);width:18px;border-radius:99px}
+@media(prefers-reduced-motion:reduce){.tgh{transition:none}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="app.js?v=3eccf549"></script>
+<script src="guia.js?v=42385657"></script>
+<script src="app.js?v=2e120278"></script>
 <script src="boot.js?v=d8e9832c"></script>
 </body>
 </html>
