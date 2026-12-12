@@ -193,11 +193,11 @@ function renderClima() {
 }
 
 /* ---------- atalhos do início ---------- */
-/* atalhos: cartões de vidro com ícones 3D (Fluent Emoji, Microsoft, licença MIT; ver ic/CREDITOS.txt) */
+/* atalhos: cartões de vidro com ícones em aquarela, desenhados para o app (ver ic/CREDITOS.txt) */
 function renderTiles() {
  const f = myFam(), ck = ckProgress(f || 'f1'), v = S.viagem[f], nd = list('despesas').length, tot = list('despesas').reduce((a, e) => a + (+e.valor || 0), 0), nf = list('album').length + 5, pend = list('compras').filter(x => x.txt && !x.ok).length;
  const T = [['check', 'familia', 'checklist', 'Checklist', f ? `${ck.done} de ${ck.total} itens` : 'Uma lista por família'], ['roteiro', 'minha', 'viagem', 'Minha viagem', v ? `Saída ${hm(tripCalc(v, false).start)}` : 'Saída, paradas e chegada'], ['contas', '', 'contas', 'Contas', nd ? `${brl(tot)} em ${nd}` : 'Nenhum gasto ainda'], ['explorar', '', 'explorar', 'Explorar', `${D.PLACES.length - 1} lugares`], ['fotos', '', 'fotos', 'Fotos', `${nf} no mural`], ['amigo', '', 'amigo', 'Amigo secreto', S.amigo.adultos ? 'Sorteio feito' : 'Falta sortear'], ['comida', 'compras', 'mercado', 'Mercado', pend ? `${pend} itens na lista` : 'Lista da turma'], ['casa', 'escalas', 'casa', 'Casa', 'Escalas e regras']];
- $('#tiles').innerHTML = T.map(t => `<button class="tl2" data-go="${t[0]}"${t[1] ? ` data-sub="${t[1]}"` : ''} title="${esc(t[4])}"><span class="tic"><img src="ic/${t[2]}.webp" alt="" width="56" height="56" decoding="async"></span><span><b>${t[3]}</b><span>${esc(t[4])}</span></span></button>`).join('');
+ $('#tiles').innerHTML = T.map(t => `<button class="tl2" data-go="${t[0]}"${t[1] ? ` data-sub="${t[1]}"` : ''} title="${esc(t[4])}"><span class="tic"><img src="ic/${t[2]}.webp" alt="" width="60" height="60" decoding="async"></span><span><b>${t[3]}</b><span>${esc(t[4])}</span></span></button>`).join('');
 }
 
 /* ---------- hoje ---------- */
