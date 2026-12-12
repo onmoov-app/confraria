@@ -298,7 +298,7 @@ function renderAgora() {
   if (!v) cards.push(['car', 'Monte sua viagem', 'Saída, paradas e chegada prevista da sua família.', () => go('roteiro', 'minha')]);
   else { const r = tripCalc(v, false); cards.push(['car', `Saída ${dmy(r.start)} ${hm(r.start)}`, `Chegada prevista ${hm(r.end)} em Coroados.`, () => go('roteiro', 'minha')]) }
  }
- if (ME && votoAberto() && votoMeus() < D.VOTO.length) cards.unshift(['fork', 'Vote no cardápio até quarta, 16/12', `Você votou em ${votoMeus()} de ${D.VOTO.length} refeições.`, () => go('comida', 'cardapio')]);
+ if (ME && votoAberto() && votoMeus() < cardSlots().length) cards.unshift(['fork', 'Vote no cardápio até quarta, 16/12', `Você votou em ${votoMeus()} de ${cardSlots().length} refeições.`, () => go('comida', 'cardapio')]);
  const ga = S.amigo.adultos;
  if (!ga) cards.push(['gift', 'Sortear o amigo secreto', 'Sorteiem antes da viagem para comprar com calma.', () => go('amigo', 'sorteio')]);
  else if (ME && pairsOf('adultos')[ME] && !(ga.vistos || {})[ME]) cards.push(['gift', 'Descubra quem você tirou', 'O sorteio já foi feito.', () => go('amigo', 'sorteio')]);
@@ -882,25 +882,95 @@ $('#escReset').addEventListener('click', () => { const m = {}; escCels().forEach
 /* ---------- cardápio: votação até 16/12, com a parcial virando a prévia ---------- */
 function votoAberto() { return Date.now() < Date.parse(D.VOTO_FIM) }
 const votoOpen = new Set();
-function votoDe(k) {
- const cv = S.config.cardapio || {}, base = (D.VOTO.find(x => x[0] === k) || [, , , []])[3].map((t, i) => ({ id: 'o' + i, t }));
- const sug = Object.entries(cv.s || {}).filter(([, v]) => v && v.k === k && v.t).map(([id, v]) => ({ id: 's_' + id, t: v.t, por: v.por || '' }));
- const ops = base.concat(sug), quem = {}; ops.forEach(o => quem[o.id] = []);
- Object.entries(cv.v || {}).forEach(([p, m]) => { const o = m && m[k]; if (o && quem[o]) quem[o].push(p) });
- let lider = ops[0], tot = 0; ops.forEach(o => { tot += quem[o.id].length; if (quem[o.id].length > quem[lider.id].length) lider = o });
- return { ops, quem, lider, tot, meu: ME ? ((cv.v || {})[slug(ME)] || {})[k] || '' : '' };
+/* cardápio: a base (D.MENU e D.VOTO) mais o que a turma mudou em config.cardapio:
+   v votos, s opções incluídas, r refeições incluídas, e textos trocados, x itens tirados. Todos podem mudar; cada mudança guarda quem fez. */
+const cardCfg = () => S.config.cardapio || {};
+const cardE = key => { const e = (cardCfg().e || {})[key]; return e && e.t ? e : null };
+const cardX = key => !!(cardCfg().x || {})[key];
+const cardPeso = n => /caf/i.test(n) ? 1 : /almo/i.test(n) ? 2 : /lanch|tarde|petisc/i.test(n) ? 3 : /jant/i.test(n) ? 4 : /ceia/i.test(n) ? 5 : 3.5;
+const cardDias = () => D.MENU.map(x => x[0]);
+function cardSlots(comFora) {
+ const L = D.VOTO.map(v => ({ k: v[0], d: v[1], n0: v[2] })).concat(Object.entries(cardCfg().r || {}).filter(([, v]) => v && v.n && cardDias().includes(v.d)).map(([id, v]) => ({ k: 'r_' + id, d: v.d, n0: v.n, novo: 1, por: v.por || '' })));
+ return L.map(s => { const e = cardE('m_' + s.k); return { ...s, n: e ? e.t : s.n0, fora: cardX('m_' + s.k) } }).filter(s => comFora || !s.fora);
 }
-function votoMeus() { return ME ? D.VOTO.filter(x => votoDe(x[0]).meu).length : 0 }
+function cardFixos(d, comFora) {
+ const ms = (D.MENU.find(x => x[0] === d) || [, []])[1].filter(m => !D.VOTO.some(v => v[1] === d && (v[2] === m[0] || (v[2] === 'Ceia' && m[0] === 'Jantar'))));
+ return ms.map(m => { const key = 'f_' + slug(d) + '_' + slug(m[0]), e = cardE(key); return { key, d, n: m[0], t0: m[1], t: e ? e.t : m[1], por: e ? e.por || '' : '', fora: cardX(key) } }).filter(m => comFora || !m.fora);
+}
+function votoDe(k, comFora) {
+ const cv = cardCfg(), base = (D.VOTO.find(x => x[0] === k) || [, , , []])[3].map((t, i) => { const key = k + '_o' + i, e = cardE(key); return { id: 'o' + i, key, t0: t, t: e ? e.t : t, ed: e ? e.por || 'alguém' : '', fora: cardX(key) } });
+ const sug = Object.entries(cv.s || {}).filter(([, v]) => v && v.k === k && v.t).map(([id, v]) => ({ id: 's_' + id, sid: id, t: v.t, por: v.por || '' }));
+ const todas = base.concat(sug), ops = todas.filter(o => !o.fora), quem = {}; ops.forEach(o => quem[o.id] = []);
+ Object.entries(cv.v || {}).forEach(([p, m]) => { const o = m && m[k]; if (o && quem[o]) quem[o].push(p) });
+ let lider = ops[0] || null, tot = 0; ops.forEach(o => { tot += quem[o.id].length; if (quem[o.id].length > quem[lider.id].length) lider = o });
+ const meu = ME ? ((cv.v || {})[slug(ME)] || {})[k] || '' : '';
+ return { ops: comFora ? todas : ops, quem, lider, tot, meu: quem[meu] ? meu : '' };
+}
+function votoMeus() { return ME ? cardSlots().filter(x => votoDe(x.k).meu).length : 0 }
 function renderMenu() {
  const aberto = votoAberto(), nomes = {}; D.PEOPLE.forEach(p => nomes[slug(p.n)] = p.n);
- const votaram = Object.entries((S.config.cardapio || {}).v || {}).filter(([, m]) => m && Object.values(m).some(Boolean)).length;
- $('#votoTopo').innerHTML = aberto ? `<div class="k">${ic('fork')}Votação do cardápio</div><h3>Aberta até quarta, 16/12</h3><p class="small muted" style="margin:4px 0 10px">Cada pessoa tem um voto por refeição e pode trocar quando quiser. O que está na frente já aparece como prévia. Toque numa refeição para votar ou sugerir outra opção.</p><div class="vtnum"><span><b>${ME ? votoMeus() : 0} de ${D.VOTO.length}</b>${ME ? 'refeições com seu voto' : 'escolha quem é você para votar'}</span><span><b>${votaram} de ${D.PEOPLE.length}</b>pessoas já votaram</span></div>` : `<div class="k">${ic('fork')}Cardápio da turma</div><h3>Votação encerrada em 16/12</h3><p class="small muted" style="margin:4px 0 0">Este é o cardápio escolhido. ${votaram} de ${D.PEOPLE.length} pessoas votaram.</p>`;
- const dias = []; D.MENU.forEach(([d, ms]) => dias.push([d, ms.filter(m => !D.VOTO.some(v => v[1] === d && (v[2] === m[0] || (v[2] === 'Ceia' && m[0] === 'Jantar'))))]));
- $('#menu').innerHTML = dias.map(([d, fixos]) => `<div class="card"><h3>${d}</h3>${fixos.map(m => `<div class="meal"><b>${m[0]}</b><span>${esc(m[1])}</span></div>`).join('')}${D.VOTO.filter(v => v[1] === d).map(v => { const r = votoDe(v[0]), mx = Math.max(1, ...r.ops.map(o => r.quem[o.id].length));
-  return `<details class="vt" data-k="${v[0]}" ${votoOpen.has(v[0]) ? 'open' : ''}><summary><b>${v[2]}</b><span>${esc(r.lider.t)}</span><em class="${r.meu ? 'ok' : ''}">${r.tot ? r.tot + (r.tot > 1 ? ' votos' : ' voto') : aberto ? 'votar' : 'sem votos'}</em></summary><div class="vto">${r.ops.map(o => { const n = r.quem[o.id].length; return `<button data-o="${esc(o.id)}" class="${r.meu === o.id ? 'on' : ''}" ${aberto ? '' : 'disabled'} aria-pressed="${r.meu === o.id}"><i style="width:${n ? Math.max(8, n / mx * 100) : 0}%"></i><span>${esc(o.t)}${o.por ? `<small>sugestão de ${esc(o.por.split(' ')[0])}</small>` : ''}</span><span class="likes">${r.quem[o.id].slice(0, 5).map(p => nomes[p] ? av(nomes[p]) : '').join('')}</span><b>${n}</b></button>` }).join('')}${aberto ? `<form class="vts"><input class="inp" maxlength="60" placeholder="Sugerir outra opção" aria-label="Sugerir outra opção para ${v[2]} de ${d}"><button class="btn ghost" aria-label="Enviar sugestão">${ic('plus')}</button></form>` : ''}</div></details>` }).join('')}</div>`).join('');
+ const slots = cardSlots(), votaram = Object.entries(cardCfg().v || {}).filter(([, m]) => m && Object.values(m).some(Boolean)).length;
+ const livre = 'Todos podem incluir refeição, sugerir, mudar ou tirar opções: toque em Editar dentro da refeição.';
+ $('#votoTopo').innerHTML = aberto ? `<div class="k">${ic('fork')}Votação do cardápio</div><h3>Aberta até quarta, 16/12</h3><p class="small muted" style="margin:4px 0 10px">Cada pessoa tem um voto por refeição e pode trocar quando quiser. O que está na frente já aparece como prévia. ${livre}</p><div class="vtnum"><span><b>${ME ? votoMeus() : 0} de ${slots.length}</b>${ME ? 'refeições com seu voto' : 'escolha quem é você para votar'}</span><span><b>${votaram} de ${D.PEOPLE.length}</b>pessoas já votaram</span></div>` : `<div class="k">${ic('fork')}Cardápio da turma</div><h3>Votação encerrada em 16/12</h3><p class="small muted" style="margin:4px 0 0">Este é o cardápio escolhido. ${votaram} de ${D.PEOPLE.length} pessoas votaram. O cardápio continua aberto para ajustes: toque em Editar dentro da refeição.</p>`;
+ const tirados = cardSlots(true).filter(s => s.fora).length + cardDias().reduce((a, d) => a + cardFixos(d, true).filter(m => m.fora).length, 0);
+ $('#menu').innerHTML = cardDias().map(d => {
+  const itens = cardFixos(d).map(m => ({ p: cardPeso(m.n), fx: m })).concat(slots.filter(s => s.d === d).map(s => ({ p: cardPeso(s.n), sl: s }))).map((x, i) => ({ ...x, i })).sort((a, b) => a.p - b.p || a.i - b.i);
+  return `<div class="card"><h3>${d}</h3>${itens.map(({ fx, sl }) => { if (fx) return `<div class="meal fx"><b>${esc(fx.n)}</b><span>${esc(fx.t)}</span><button class="mled" data-fx="${esc(fx.key)}" data-d="${esc(d)}" aria-label="Editar ${esc(fx.n)} de ${esc(d)}">${ic('edit')}</button></div>`;
+   const r = votoDe(sl.k), mx = Math.max(1, ...r.ops.map(o => r.quem[o.id].length));
+   return `<details class="vt" data-k="${esc(sl.k)}" ${votoOpen.has(sl.k) ? 'open' : ''}><summary><b>${esc(sl.n)}</b><span>${r.lider ? esc(r.lider.t) : 'sem opções ainda'}</span><em class="${r.meu ? 'ok' : ''}">${r.tot ? r.tot + (r.tot > 1 ? ' votos' : ' voto') : aberto ? 'votar' : 'sem votos'}</em></summary><div class="vto">${r.ops.map(o => { const n = r.quem[o.id].length; return `<button data-o="${esc(o.id)}" class="${r.meu === o.id ? 'on' : ''}" ${aberto ? '' : 'disabled'} aria-pressed="${r.meu === o.id}"><i style="width:${n ? Math.max(8, n / mx * 100) : 0}%"></i><span>${esc(o.t)}${o.por ? `<small>sugestão de ${esc(o.por.split(' ')[0])}</small>` : o.ed ? `<small>editado por ${esc(o.ed.split(' ')[0])}</small>` : ''}</span><span class="likes">${r.quem[o.id].slice(0, 5).map(p => nomes[p] ? av(nomes[p]) : '').join('')}</span><b>${n}</b></button>` }).join('')}${aberto ? `<form class="vts"><input class="inp" maxlength="60" placeholder="Sugerir outra opção" aria-label="Sugerir outra opção para ${esc(sl.n)} de ${d}"><button class="btn ghost" aria-label="Enviar sugestão">${ic('plus')}</button></form>` : ''}<div class="vtf">${sl.novo && sl.por ? `<span class="small muted">Refeição incluída por ${esc(sl.por.split(' ')[0])}</span>` : '<span></span>'}<button class="btn ghost sm" data-ed="${esc(sl.k)}">${ic('edit')}Editar</button></div></div></details>` }).join('')}<button class="mladd" data-add="${esc(d)}">${ic('plus')}Incluir refeição</button></div>` }).join('') + (tirados ? `<button class="btn ghost sm" id="cardRest" style="justify-self:start">${tirados} ${tirados === 1 ? 'refeição tirada' : 'refeições tiradas'}: ver e restaurar</button>` : '');
+}
+const cardQuem = () => { if (!ME) { openWho(); return false } return true };
+const cardReg = () => ({ por: ME, ts: Date.now() });
+/* folha: editar uma refeição que está em votação */
+function cardEditar(k) {
+ const sl = cardSlots(true).find(s => s.k === k); if (!sl) return; const r = votoDe(k, true), tem = cardE('m_' + k) || r.ops.some(o => o.ed || o.fora);
+ openSheet(`<p class="k">${ic('fork')}${esc(sl.d)}</p><h3>Editar refeição</h3><p class="muted small" style="margin:0 0 12px">A mudança vale para todos na hora. Os votos de uma opção continuam nela quando o texto muda.</p><form id="erF" class="erf"><label>Nome da refeição<input class="inp" id="erN" maxlength="30" value="${esc(sl.n)}" required></label><p class="erl">Opções</p><div id="erO">${r.ops.map(o => { const n = (r.quem[o.id] || []).length; return `<div class="ero${o.fora ? ' fora' : ''}" data-id="${esc(o.id)}"><input class="inp" maxlength="60" value="${esc(o.t)}" aria-label="Texto da opção"><span>${o.fora ? 'tirada' : n ? n + (n > 1 ? ' votos' : ' voto') : ''}</span><button type="button" class="btn ghost sm" data-rm>${o.fora ? 'Voltar' : 'Tirar'}</button></div>` }).join('')}</div><label>Nova opção<input class="inp" id="erNew" maxlength="60" placeholder="Ex.: Moqueca com arroz"></label><div class="fpgb"><button class="btn">Salvar</button>${tem ? '<button type="button" class="btn ghost" id="erRes">Voltar ao original</button>' : ''}<button type="button" class="btn ghost" id="erDel">Tirar esta refeição</button></div></form>`, el => {
+  el.querySelector('#erO').addEventListener('click', ev => { const b = ev.target.closest('[data-rm]'); if (!b) return; const row = b.closest('.ero'), f = row.classList.toggle('fora'); b.textContent = f ? 'Voltar' : 'Tirar'; row.querySelector('span').textContent = f ? 'tirada' : '' });
+  el.querySelector('#erF').addEventListener('submit', ev => {
+   ev.preventDefault(); const P = { e: {}, x: {}, s: {} }, nome = el.querySelector('#erN').value.trim().slice(0, 30); if (!nome) return;
+   if (nome !== sl.n) P.e['m_' + k] = nome === sl.n0 ? '' : { t: nome, ...cardReg() };
+   let vivas = 0; const textos = [];
+   el.querySelectorAll('.ero').forEach(row => { const o = r.ops.find(q => q.id === row.dataset.id), fora = row.classList.contains('fora'), t = row.querySelector('input').value.trim().slice(0, 60) || o.t; if (!fora) { vivas++; textos.push(t.toLowerCase()) }
+    if (o.sid) { if (fora) P.s[o.sid] = { t: '' }; else if (t !== o.t) P.s[o.sid] = { t } }
+    else { if (fora !== !!o.fora) P.x[o.key] = fora ? cardReg() : ''; if (t !== o.t) P.e[o.key] = t === o.t0 ? '' : { t, ...cardReg() } } });
+   const nv = el.querySelector('#erNew').value.trim().slice(0, 60);
+   if (nv) { if (textos.includes(nv.toLowerCase())) { toast('Essa opção já está na lista'); return } if (vivas >= 8) { toast('Já são 8 opções nesta refeição'); return } P.s[uid('s')] = { k, t: nv, ...cardReg() } }
+   Object.keys(P).forEach(q => { if (!Object.keys(P[q]).length) delete P[q] }); closeSheet(); if (!Object.keys(P).length) return;
+   patch('config', 'cardapio', P); votoOpen.add(k); window.som && window.som('tic'); toast('Refeição atualizada');
+  });
+  const res = el.querySelector('#erRes'); if (res) res.addEventListener('click', () => { const P = { e: { ['m_' + k]: '' }, x: {} }; r.ops.forEach(o => { if (o.key) { P.e[o.key] = ''; P.x[o.key] = '' } }); closeSheet(); patch('config', 'cardapio', P); toast('Voltou ao original. As opções incluídas pela turma continuam.') });
+  el.querySelector('#erDel').addEventListener('click', () => { closeSheet(); patch('config', 'cardapio', { x: { ['m_' + k]: cardReg() } }); votoOpen.delete(k); toast('Refeição tirada do cardápio', () => patch('config', 'cardapio', { x: { ['m_' + k]: '' } })) });
+ });
+}
+/* folha: refeição fixa (sem votação) */
+function cardEditarFixo(key, d) {
+ const m = cardFixos(d, true).find(x => x.key === key); if (!m) return;
+ openSheet(`<p class="k">${ic('fork')}${esc(d)} · ${esc(m.n)}</p><h3>Editar refeição</h3><form id="efF" class="erf"><label>O que vai ser<input class="inp" id="efT" maxlength="60" value="${esc(m.t)}" required></label><div class="fpgb"><button class="btn">Salvar</button><button type="button" class="btn ghost" id="efV">Colocar em votação</button><button type="button" class="btn ghost" id="efD">Tirar</button></div></form>`, el => {
+  const txt = () => el.querySelector('#efT').value.trim().slice(0, 60);
+  el.querySelector('#efF').addEventListener('submit', ev => { ev.preventDefault(); const t = txt(); closeSheet(); if (!t || t === m.t) return; patch('config', 'cardapio', { e: { [key]: t === m.t0 ? '' : { t, ...cardReg() } } }); toast('Refeição atualizada') });
+  el.querySelector('#efV').addEventListener('click', () => { const t = txt() || m.t, id = uid('r'), sid = uid('s'); closeSheet(); patch('config', 'cardapio', { x: { [key]: cardReg() }, r: { [id]: { d, n: m.n, ...cardReg() } }, s: { [sid]: { k: 'r_' + id, t, ...cardReg() } } }); votoOpen.add('r_' + id); toast('Agora está em votação. Sugira outras opções.') });
+  el.querySelector('#efD').addEventListener('click', () => { closeSheet(); patch('config', 'cardapio', { x: { [key]: cardReg() } }); toast('Refeição tirada do cardápio', () => patch('config', 'cardapio', { x: { [key]: '' } })) });
+ });
+}
+/* folha: incluir refeição */
+function cardNova(d) {
+ openSheet(`<p class="k">${ic('fork')}Cardápio</p><h3>Incluir refeição</h3><p class="muted small" style="margin:0 0 12px">Ela entra na votação para todos. Depois é só sugerir mais opções.</p><form id="nrF" class="erf"><label>Dia<select class="inp" id="nrD">${cardDias().map(x => `<option${x === d ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><label>Refeição<input class="inp" id="nrN" maxlength="30" list="nrL" placeholder="Ex.: Lanche da tarde" required><datalist id="nrL"><option>Café<option>Almoço<option>Lanche da tarde<option>Petiscos<option>Jantar<option>Ceia<option>Sobremesa</datalist></label><label>Primeira opção<input class="inp" id="nrO" maxlength="60" placeholder="Ex.: Bolo de cenoura e café"></label><div class="fpgb"><button class="btn">Incluir</button></div></form>`, el => el.querySelector('#nrF').addEventListener('submit', ev => {
+  ev.preventDefault(); const dd = el.querySelector('#nrD').value, n = el.querySelector('#nrN').value.trim().slice(0, 30), o = el.querySelector('#nrO').value.trim().slice(0, 60); if (!n) return;
+  if (cardSlots().filter(s => s.d === dd).length + cardFixos(dd).length >= 8) { toast('Este dia já tem 8 refeições'); return }
+  const id = uid('r'), P = { r: { [id]: { d: dd, n, ...cardReg() } } }; if (o) { const sid = uid('s'); P.s = { [sid]: { k: 'r_' + id, t: o, ...cardReg() } }; P.v = { [slug(ME)]: { ['r_' + id]: 's_' + sid } } }
+  closeSheet(); patch('config', 'cardapio', P); votoOpen.add('r_' + id); window.som && window.som('tic'); toast('Refeição incluída na votação', () => patch('config', 'cardapio', { x: { ['m_r_' + id]: cardReg() } }));
+ }));
+}
+/* folha: o que foi tirado */
+function cardTirados() {
+ const L = cardSlots(true).filter(s => s.fora).map(s => ({ key: 'm_' + s.k, t: `${s.d} · ${s.n}` })).concat(cardDias().flatMap(d => cardFixos(d, true).filter(m => m.fora).map(m => ({ key: m.key, t: `${d} · ${m.n}: ${m.t}` }))));
+ openSheet(`<p class="k">${ic('fork')}Cardápio</p><h3>Refeições tiradas</h3><div class="erf">${L.map(x => { const q = (cardCfg().x || {})[x.key] || {}; return `<div class="ero"><span class="ert"><b>${esc(x.t)}</b>${q.por ? `<small>tirada por ${esc(String(q.por).split(' ')[0])}</small>` : ''}</span><button class="btn ghost sm" data-rest="${esc(x.key)}">Restaurar</button></div>` }).join('') || '<p class="muted">Nada foi tirado.</p>'}</div>`, el => el.addEventListener('click', ev => { const b = ev.target.closest('[data-rest]'); if (!b) return; patch('config', 'cardapio', { x: { [b.dataset.rest]: '' } }); closeSheet(); toast('Refeição de volta ao cardápio') }));
 }
 $('#menu').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details.vt'); if (d) d.open ? votoOpen.add(d.dataset.k) : votoOpen.delete(d.dataset.k) }, true);
 $('#menu').addEventListener('click', e => {
+ const ed = e.target.closest('[data-ed]'), fx = e.target.closest('[data-fx]'), ad = e.target.closest('[data-add]');
+ if (ed || fx || ad) { e.preventDefault(); if (!cardQuem()) return; if (ed) cardEditar(ed.dataset.ed); else if (fx) cardEditarFixo(fx.dataset.fx, fx.dataset.d); else cardNova(ad.dataset.add); return }
+ if (e.target.closest('#cardRest')) { cardTirados(); return }
  const b = e.target.closest('.vto > button'); if (!b || !votoAberto()) return; if (!ME) { openWho(); return }
  const k = b.closest('details').dataset.k, r = votoDe(k), o = r.meu === b.dataset.o ? '' : b.dataset.o;
  patch('config', 'cardapio', { v: { [slug(ME)]: { [k]: o } } }); window.som && window.som(o ? 'tic' : 'tac');
@@ -1082,7 +1152,7 @@ function renderFamilia() {
 $('#famSel').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; famVer = b.dataset.fam; renderFamilia() });
 document.addEventListener('click', e => { const b = e.target.closest('[data-abrefam]'); if (b) { e.preventDefault(); abrirFamilia(b.dataset.abrefam) } });
 ['config', 'viagem', 'check', 'despesas', 'acertos'].forEach(c => on(c, () => { if (curView === 'familia') renderFamilia() }));
-function renderAll() { renderFamilia(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
+function renderAll() { renderFamilia(); renderMenu(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });

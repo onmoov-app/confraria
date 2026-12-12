@@ -1208,11 +1208,23 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 /* ---------- nome da turma na capa e na boas-vindas ---------- */
 .hero h1 .dm{display:block;font-size:.56em;line-height:1;letter-spacing:-.03em;margin:.02em 0 0 .04em;text-shadow:0 2px 0 rgba(8,60,110,.25)}
 .bvs{margin:0 0 6px;font:400 22px/1 var(--script);color:var(--coral)}
+
+/* ---------- cardápio editável por todos ---------- */
+.meal.fx{grid-template-columns:74px minmax(0,1fr) auto;align-items:center}
+.mled{border:0;background:var(--chip);color:var(--deep);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.mled .ic{width:15px;height:15px}
+.mladd{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:10px 0 0;border:0;border-top:1px dashed var(--line);background:none;color:var(--deep);font:800 13.5px var(--font);cursor:pointer}.mladd .ic{width:16px;height:16px}
+.vtf{display:flex;justify-content:space-between;align-items:center;gap:8px}.vtf .btn .ic{width:15px;height:15px}
+.erf{display:grid;gap:10px}.erf label{display:grid;gap:4px;font-size:12.5px;font-weight:800;color:var(--mute)}.erf .inp{margin:0}
+.erl{margin:4px 0 -4px;font-size:12.5px;font-weight:800;color:var(--mute)}
+#erO{display:grid;gap:8px}
+.ero{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.ero>span{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ero.fora .inp{text-decoration:line-through;opacity:.55}
+.ert{display:grid;gap:1px;white-space:normal!important;font-size:14px!important;color:var(--ink)!important}.ert small{font-size:12px;color:var(--mute);font-weight:600}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=64cf724d"></script>
-<script src="app.js?v=bf654a4b"></script>
+<script src="guia.js?v=ea77d6b9"></script>
+<script src="app.js?v=ca5baf58"></script>
 <script src="boot.js?v=cda54f81"></script>
 </body>
 </html>
