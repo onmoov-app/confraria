@@ -18,7 +18,7 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
    { go: ['roteiro', 'minha'], sel: cartao('#tOri'), t: 'Minha viagem', x: 'Informe de onde sai, a hora, a rota e as paradas. O app calcula a chegada.' },
    { sel: '#tSave', t: 'Salvar', x: 'Ao salvar, o plano da sua família aparece para todos na aba Comboio.' },
    { sel: '#custoBox', opt: 1, t: 'Custo da estrada', x: 'Combustível e pedágio estimados, com o consumo do seu carro.' },
-   { go: ['roteiro', 'comboio'], sel: '#convoy', t: 'Comboio', x: 'No dia da viagem, cada família toca em Saímos e Chegamos na aba Minha viagem, e aqui todos acompanham.' }] },
+   { go: ['roteiro', 'comboio'], sel: '#convoy', t: 'Comboio', x: 'A viagem de todas as famílias: saída, chegada e, em Ver a viagem completa, cada parada. Embaixo, a ida de todo mundo na ordem. No dia, cada família toca em Saímos e Chegamos na aba Minha viagem.' }] },
   contas: { nome: 'Contas', passos: [
    { go: ['contas', 'resumo'], sel: '#v-contas .tot', t: 'Resumo', x: 'O total da viagem, quanto a sua família já pagou e o saldo dela.' },
    { sel: '#fab', t: 'Lançar gasto', x: 'Toque neste botão para lançar: valor, quem pagou, para quem foi e, se quiser, a foto do cupom.' },
