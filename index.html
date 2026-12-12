@@ -751,6 +751,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
  <div class="wrap">
   <div class="ph"><h2>Quem vai</h2><p>Quatro famílias, oito adultos e sete crianças. Toque em alguém para escolher a foto.</p></div>
   <div class="stack" style="padding-top:14px">
+   <div class="mural" id="mturma" aria-label="Rostos da turma, por família"></div>
    <div class="grid" id="turmaFam"></div>
    <div class="cols">
     <div class="card"><div class="k"><svg class="ic"><use href="#i-anchor"/></svg>Nossa história</div><h3>Confraria dos Modão</h3>
@@ -915,9 +916,34 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .gcard h1{font-family:var(--disp);font-size:40px}.gcard h1 em{font:400 .7em/1 var(--script);transform:rotate(-4deg);margin-top:-2px}
 .gcard img{border-radius:50%;border:4px solid #fff}
 #gateIn{border-radius:99px;text-align:center}#gateForm button{border-radius:99px;box-shadow:0 4px 0 #dba217}
+
+/* ---------- mural da turma ---------- */
+.mural{position:relative;border-radius:28px;overflow:hidden;background:#f7e2ad radial-gradient(rgba(190,140,60,.16) 1.2px,transparent 1.6px) 0 0/15px 15px;box-shadow:0 2px 0 rgba(150,105,40,.18),0 10px 24px rgba(150,105,40,.16)}
+.mtop{position:relative;padding:16px 18px 40px;background:linear-gradient(#7fcdea,#c9eef0)}
+.mtit{margin:0;line-height:1;color:#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;text-shadow:0 2px 0 rgba(8,101,119,.35)}
+.mtit b{font:800 30px/1 var(--disp);letter-spacing:-.035em}
+.mtit em{font:400 23px/1 var(--script);color:var(--sun);text-shadow:0 1.5px 0 #b85c00;transform:rotate(-3deg)}
+.msub{margin:7px 0 0;font-size:12.5px;font-weight:700;color:var(--deep2)}
+.msun{position:absolute;right:20px;top:14px;width:44px;height:44px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 7px rgba(255,196,49,.3),0 0 0 15px rgba(255,196,49,.16)}
+.monda{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:26px;display:block}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 6px;padding:10px 10px 20px}
+.mfam{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.mfam::before{content:"";position:absolute;left:50%;top:40%;bottom:30px;width:5px;margin-left:-2.5px;border-radius:3px;background:#b9854a}
+.mfam::after{content:"";position:absolute;left:12%;right:12%;bottom:22px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(150,105,40,.3),transparent)}
+.gsol{display:block;width:min(100%,190px);filter:drop-shadow(0 3px 0 rgba(150,105,40,.2))}
+.mfaces{position:relative;z-index:1;margin-top:-17%;display:grid;justify-items:center}
+.mrow{display:flex;justify-content:center}
+.mrow button{border:0;background:none;padding:0;margin:0 -4px;border-radius:50%;cursor:pointer;line-height:0}
+.mrow button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.mrow .av{width:var(--ms);height:var(--ms);border:3px solid #fff;font-size:calc(var(--ms) * .34)}
+.mrow.back{--ms:clamp(54px,16.5vw,78px)}
+.mrow.front{--ms:clamp(44px,13.4vw,62px);margin-top:calc(var(--ms) * -.26)}
+.mlab{position:relative;z-index:1;margin-top:9px;padding:4px 12px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);font:800 13px/1.2 var(--disp);color:var(--ink);white-space:nowrap;transform:rotate(-2deg)}
+.mfam:nth-child(even) .mlab{transform:rotate(1.5deg)}
+@media (min-width:760px){.mgrid{grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 18px 24px}.mtop{padding:20px 26px 44px}.mtit b{font-size:38px}.mtit em{font-size:28px}.msub{font-size:13.5px}.msun{right:30px;top:18px;width:54px;height:54px}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
-<script src="app.js?v=678e0746"></script>
+<script src="app.js?v=8e4b02e1"></script>
 <script src="boot.js?v=1f6b5186"></script>
 </body>
 </html>

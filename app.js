@@ -255,9 +255,21 @@ function renderColet() {
 $('#colet').addEventListener('change', e => { const s = e.target.closest('select'); if (s) patch('config', 'coletivo', { items: { [s.dataset.i]: s.value } }) });
 
 /* ---------- turma e álbum ---------- */
+/* mural: um guarda-sol por família, adultos atrás e crianças na frente */
+const MURAL_COR = ['#ee5a3a', '#12a5b4', '#ffc431', '#2f8fe0'];
+function guardaSol(cor) {
+ const xs = [6, 33, 60, 87, 113, 140, 167, 194], gomos = xs.slice(0, -1).map((x, i) => `<path d="M100 10 Q${x} 10 ${x} 98 Q${(x + xs[i + 1]) / 2} 87 ${xs[i + 1]} 98 Q${xs[i + 1]} 10 100 10 Z" fill="${i % 2 ? '#fff6e2' : cor}"/>`).join('');
+ return `<svg class="gsol" viewBox="0 0 200 104" aria-hidden="true">${gomos}<circle cx="100" cy="9" r="5" fill="${cor}"/></svg>`;
+}
+function renderMural() {
+ const el = $('#mturma'); if (!el) return;
+ const bt = p => `<button data-face="${esc(p.n)}" aria-label="${esc(p.n.replace(/ \(.*\)/, ''))}">${av(p.n)}</button>`;
+ el.innerHTML = `<div class="mtop"><p class="mtit"><b>Confraria</b><em>on the Beach</em></p><p class="msub">Coroados, 18 a 23 de dezembro</p><i class="msun"></i><svg class="monda" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q25 0 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9 V26 H0 Z" fill="#12a5b4"/><path d="M0 19 Q25 11 50 19 T100 19 T150 19 T200 19 T250 19 T300 19 T350 19 T400 19 V26 H0 Z" fill="#f7e2ad"/><path d="M0 19 Q25 11 50 19 T100 19 T150 19 T200 19 T250 19 T300 19 T350 19 T400 19" fill="none" stroke="#fffdf6" stroke-width="2.4"/></svg></div><div class="mgrid">${turma().familias.map((f, i) => { const ps = PEOPLE.filter(p => p.f === f.id), ad = ps.filter(p => p.k === 'a'), cr = ps.filter(p => p.k !== 'a'); return `<div class="mfam">${guardaSol(MURAL_COR[i % MURAL_COR.length])}<div class="mfaces"><div class="mrow back">${ad.map(bt).join('')}</div>${cr.length ? `<div class="mrow front">${cr.map(bt).join('')}</div>` : ''}</div><span class="mlab">${esc(f.nome)}</span></div>` }).join('')}</div>`;
+}
 function renderTurma() {
  const role = p => p.k === 'a' ? 'adulto' : p.age ? p.age : p.k === 't' ? 'adolescente' : p.k === 'b' ? 'bebê' : 'criança';
  $('#turmaFam').innerHTML = turma().familias.map(f => { const ps = PEOPLE.filter(p => p.f === f.id); return `<div class="card"><div class="famh"><h3>${esc(f.nome)}</h3><span>${ps.length} pessoas</span></div><div class="mem">${ps.map(p => `<button data-face="${esc(p.n)}">${av(p.n, 'lg')}<b>${esc(p.n.replace(/ \(.*\)/, ''))}</b><span>${esc(role(p))}</span></button>`).join('')}</div></div>` }).join('');
+ renderMural();
  const withFace = PEOPLE.filter(p => faceOf(p.n)), rest = PEOPLE.filter(p => !faceOf(p.n));
  $('#tstrip').innerHTML = `<span class="faces">${withFace.concat(rest).slice(0, 6).map(p => av(p.n)).join('')}</span><span><b>Quem vai</b><span>4 famílias, ${PEOPLE.length} pessoas</span></span><svg class="ic" style="color:var(--mute)"><use href="#i-chev"/></svg>`;
 }
