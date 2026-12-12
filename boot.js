@@ -24,10 +24,12 @@ function open(D, code, pasta) {
  const CTX = {
   code, base, rpc, link: location.origin + location.pathname + '#k=' + code,
   async upload(blob) {
+   window.__ocup = (window.__ocup || 0) + 1; try {
    const id = rand(24), type = blob.type || 'image/jpeg';
    let r; try { r = await fetch(SB + '/storage/v1/object/' + BUCKET + '/' + pasta + '/u/' + id, { method: 'POST', headers: { ...H, 'Content-Type': type, 'cache-control': 'max-age=31536000' }, body: blob }) } catch (e) { const er = new Error('Sem conexão para enviar'); er.code = 'rede'; throw er }
    if (!r.ok) { const er = new Error(r.status === 415 || r.status === 400 ? 'Tipo de arquivo não aceito. Envie foto em JPG ou PNG, ou PDF.' : r.status === 413 ? 'Arquivo grande demais (limite de 8 MB)' : 'Não enviou'); er.code = r.status === 415 || r.status === 400 || r.status === 413 ? 'unsupported_type' : 'erro'; throw er }
    return { id, contentType: type };
+   } finally { window.__ocup-- }
   },
   sair() { ls.del('k'); ls.del('pasta'); location.reload() }
  };
