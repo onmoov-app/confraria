@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="cotb-v" content="1797119595-5568953a0375">
+<meta name="cotb-v" content="1797122966-b294c31dad4a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confraria on the Beach</title>
 <meta name="description" content="O app da turma para a praia de dezembro.">
@@ -624,7 +624,7 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
    </div>
    <p class="small muted" style="margin-top:14px">Tempos estimados com médias de estrada (85 km/h no planalto, 70 na serra) mais as paradas. Sexta antes do Natal tem fila na descida da serra: confira o Waze no dia. Pedágio de carro sem tag, por sentido, em dezembro de 2026: cerca de R$ 84 entre Maringá e Curitiba, mais R$ 13,50 para quem sai de Paranavaí, R$ 11,80 por Garuva ou R$ 23,30 pela BR-277. A ponte não cobra pedágio. Em Marialva, Mauá da Serra e Presidente Castelo Branco a cobrança é por pórtico, sem cabine: sem tag, pague depois pelo site da concessionária.</p>
   </div>
-  <div class="pane" data-p="comboio" hidden><figure class="cvfoto"><img data-img="carros-v1.jpg" alt="Caricatura das quatro famílias, cada uma no seu carro, a caminho da praia" loading="lazy"></figure><div class="convoy" id="convoy"></div><div id="convoyTl"></div><div id="convoyNotes"></div></div>
+  <div class="pane" data-p="comboio" hidden><figure class="cvfoto"><img data-img="carros-v1.jpg" alt="Caricatura das quatro famílias, cada uma no seu carro, a caminho da praia" loading="lazy"></figure><div class="card" id="vivoBox" style="margin-bottom:14px"><div class="k"><svg class="ic"><use href="#i-pin"/></svg>Ao vivo</div><h3>Onde está cada um</h3><p class="small muted" style="margin:4px 0 10px">No dia da estrada, quem dirige compartilha o trajeto do Waze e cola o link aqui. Quem vai de passageiro pode deixar este app aberto para o carro aparecer no mapa.</p><div id="vivoMapa" hidden><div id="vivoMap" class="vvmap" role="img" aria-label="Mapa com a posição dos carros"></div><button type="button" class="lk" id="vivoFit">Enquadrar todos</button></div><div id="vivoRows"></div><div class="vvac" id="vivoAcoes"></div><p class="small muted" id="vivoNota" style="margin:10px 0 0"></p></div><div class="convoy" id="convoy"></div><div id="convoyTl"></div><div id="convoyNotes"></div></div>
  </div>
 </section>
 
@@ -1285,11 +1285,28 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .cvtl .cvdia{display:block;padding:10px 0 2px;border-top:0;font:800 12.5px var(--font);color:var(--deep);text-transform:uppercase;letter-spacing:.04em}
 .cvtl .cvdia+li{border-top:0}.cvtl li.fim b{color:#237a4d}
 .cvmini{width:38px;height:28px;border-radius:8px;object-fit:cover;flex:none;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(120,80,20,.25)}
+
+/* ---------- ao vivo: mapa do comboio, linhas por família e ações ---------- */
+.vvmap{height:300px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);background:#dfe9e6;z-index:0;isolation:isolate}
+@media(min-width:720px){.vvmap{height:380px}}
+#vivoMapa{margin-bottom:10px}#vivoFit{margin-top:6px}
+.vvmk{position:relative}.vvmk img{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(8,30,50,.4);background:#fff}
+.vvmk b{position:absolute;left:0;top:26px;transform:translateX(-50%);padding:2px 8px;border-radius:99px;background:#12344d;color:#fff;font:800 11px/1.3 var(--font);white-space:nowrap;box-shadow:0 2px 6px rgba(8,30,50,.3)}
+.vvmk.velho img{filter:grayscale(1);opacity:.8}.vvmk.velho b{background:#6b7a80}
+.vvmk.casa b{top:-10px;background:var(--coral)}
+.vvr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1.5px dashed var(--line)}.vvr:first-child{border-top:0}
+.vvr>div{display:grid;gap:1px;min-width:0}.vvr b{font-size:14.5px;display:flex;align-items:center;gap:6px}.vvr span{font-size:13px;line-height:1.35;color:var(--mute)}
+.vvr.vazio span{opacity:.8}.vvr .btn.sm{min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap}
+.vvcar{width:46px;height:34px;border-radius:9px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(120,80,20,.25);flex:none}
+.vvdot,.vvpill i{width:8px;height:8px;border-radius:50%;background:#2fb36a;box-shadow:0 0 0 3px rgba(47,179,106,.25);flex:none;display:inline-block}
+.vvac{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vvac .btn{min-height:42px;font-size:14px}.vvac .btn .ic{width:16px;height:16px}
+.vvpill{position:fixed;left:12px;bottom:calc(var(--nav) + 16px);z-index:45;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 10px;border:0;border-radius:99px;background:#12344d;color:#fff;font:800 12.5px var(--font);box-shadow:0 6px 16px rgba(8,30,50,.3);cursor:pointer}
+@media(min-width:1024px){.vvpill{left:calc(var(--side) + 16px);bottom:20px}}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
-<script src="guia.js?v=84c69211"></script>
-<script src="app.js?v=7e7d1041"></script>
+<script src="guia.js?v=3b2d39a4"></script>
+<script src="app.js?v=706e2c55"></script>
 <script src="versao.js?v=1c437edb"></script>
 <script src="boot.js?v=48c2dd7c"></script>
 </body>

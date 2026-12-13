@@ -610,11 +610,107 @@ $('#tCopy').addEventListener('click', () => { const v = readTrip(); const r = tr
 $$('[data-st]').forEach(b => b.addEventListener('click', async () => { const f = myFam(); if (!f) { openWho(); return } if (!S.viagem[f]) { await save('viagem', f, { ...readTrip(), autor: ME, ts: Date.now() }) } await patch('viagem', f, { status: b.dataset.st, statusTs: Date.now() }); toast(b.dataset.st === 'estrada' ? 'Boa viagem! O comboio foi avisado.' : 'Chegaram! Abre a cerveja.'); window.som && window.som(b.dataset.st === 'estrada' ? 'motor' : 'brinde') }));
 /* caricatura do carro de cada família (arquivos na pasta privada); família sem desenho fica sem imagem */
 const carro = (id, cls) => /^f[1-4]$/.test(id) ? `<img class="${cls}" src="${BASE}carro-${id}-v1.jpg" alt="" loading="lazy" onerror="this.remove()">` : '';
+/* ---------- ao vivo: link do Waze ou do Maps e a posição de quem deixa o app aberto ----------
+   Tudo fica em viagem/vivo: l = link por família, p = última posição por família (sem histórico). */
+const GEO = { PVI: [-23.0816, -52.4617], MGA: [-23.421, -51.9331], MAU: [-23.9, -51.228], PG: [-25.0916, -50.1668], CWB: [-25.53, -49.2], GAR: [-26.029, -48.852], MAT: [-25.838, -48.542], PON: [-25.865, -48.574] };
+const geoDe = c => c === 'CASA' ? [D.HOUSE.lat, D.HOUSE.lon] : GEO[c];
+const VV_VELHO = 20 * 6e4, VV_SOME = 24 * 36e5, VV_MAX = 16 * 36e5;
+const vvCfg = () => S.viagem.vivo || {};
+const vvPos = f => { const p = (vvCfg().p || {})[f]; return p && p.ts && Date.now() - p.ts < VV_SOME && isFinite(+p.la) && isFinite(+p.lo) ? p : null };
+function vvUrl(txt) {
+ try { const m = String(txt || '').match(/https?:\/\/[^\s<>"']+/); if (!m) return null; const u = new URL(m[0]); if (u.protocol !== 'https:') return null; const h = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (h === 'waze.com' || h.endsWith('.waze.com')) return { u: u.href, t: 'waze' };
+  if (h === 'maps.app.goo.gl' || h === 'maps.google.com' || h === 'maps.google.com.br' || ((h === 'google.com' || h === 'google.com.br' || h === 'goo.gl') && /^\/maps/.test(u.pathname))) return { u: u.href, t: 'maps' };
+  return null } catch (e) { return null }
+}
+const vvLink = f => { const l = (vvCfg().l || {})[f]; if (!l || !l.u || Date.now() - (l.ts || 0) > 36 * 36e5) return null; const ok = vvUrl(l.u); return ok ? { ...ok, ts: l.ts, por: l.por || '' } : null };
+const vvHa = ts => { const m = Math.round((Date.now() - ts) / 6e4); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : `há ${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` };
+/* quanto falta: projeta a posição na rota da família e soma os trechos que restam (sem paradas e sem trânsito) */
+function vvResta(f, p) {
+ const v = { ...TRIP_DEF, ...(S.viagem[f] || {}) }, R = D.ROUTES[v.route] || D.ROUTES.garuva, chain = ['PVI', ...R.chain], here = { lat: +p.la, lon: +p.lo }, reta = km(here, D.HOUSE);
+ if (reta < 1.5) return { km: 0, min: 0, perto: '', casa: 1 };
+ let perto = ''; chain.forEach(c => { if (c !== 'CASA') { const g = geoDe(c); if (km(here, { lat: g[0], lon: g[1] }) < 25) perto = D.PTS[c].n.replace(/ \(.*\)| · .*/, '') } });
+ const cs = Math.cos(here.lat * Math.PI / 180); let best = null;
+ for (let i = 0; i < chain.length - 1; i++) { const A = geoDe(chain[i]), B = geoDe(chain[i + 1]), ax = (A[1] - here.lon) * cs, ay = A[0] - here.lat, dx = (B[1] - A[1]) * cs, dy = B[0] - A[0], t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(ax + t * dx, ay + t * dy) * 111.2; if (!best || d < best.d) best = { i, t, d } }
+ if (v.ori === 'OUT' || best.d > 45) return { km: reta * 1.3, min: reta * 1.3 / 75 * 60, perto, aprox: 1 };
+ let k = 0, m = 0; for (let i = best.i; i < chain.length - 1; i++) { const L = D.LEGS[chain[i] + '>' + chain[i + 1]] || [0, 70], fr = i === best.i ? 1 - best.t : 1; k += L[0] * fr; m += L[0] * fr / L[1] * 60 }
+ return { km: Math.max(k, reta), min: m, perto };
+}
+function vvLinha(f) {
+ const v = S.viagem[f] || {}, p = vvPos(f), l = vvLink(f);
+ if (v.status === 'chegou') return { t: 'Chegaram às ' + hm(new Date(v.statusTs)), ok: 1 };
+ if (p) { const r = vvResta(f, p), velho = Date.now() - p.ts > VV_VELHO, volta = spDay(new Date(p.ts)) >= (v.vdate || TRIP_DEF.vdate), d = Math.round(r.km);
+  if (r.casa) return { t: 'Na casa · ' + vvHa(p.ts), ok: 1 };
+  if (volta) return { t: `Na volta${r.perto ? ', perto de ' + r.perto : ''} · ${vvHa(p.ts)}`, velho };
+  if (velho) return { t: `Última posição ${vvHa(p.ts)}${r.perto ? ', perto de ' + r.perto : ''}, a ${d} km da casa`, velho: 1 };
+  return { t: `${r.perto ? 'Perto de ' + r.perto + ' · ' : ''}a ${d} km da casa · chega por volta das ${hm(new Date(p.ts + r.min * 6e4))} · ${vvHa(p.ts)}`, vivo: 1 } }
+ if (l) return { t: 'Trajeto compartilhado às ' + hm(new Date(l.ts)) };
+ return { t: v.status === 'estrada' ? 'Na estrada desde ' + hm(new Date(v.statusTs)) + ', sem posição no app' : 'Sem sinal ainda', vazio: 1 };
+}
+let vvW = null, vvWl = null, vvUlt = null, vvC = null, vvErr = '', vvMapa = null, vvMk = {}, vvMexeu = false, vvAuto = false, lfP = null; const vvLimpo = new Set();
+const vvOn = () => { const o = LS.get('vivoOn', null), f = myFam(); return o && f && o.f === f && Date.now() - o.t < VV_MAX ? o : null };
+function vvManda(c) {
+ const f = myFam(); if (!f || !isFinite(c.latitude) || !isFinite(c.longitude)) return; const now = Date.now(), la = +c.latitude.toFixed(4), lo = +c.longitude.toFixed(4);
+ vvC = { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy };
+ /* manda ao andar 500 m, a cada 45 s em movimento e a cada 3 min parado */
+ if (vvUlt) { const dt = now - vvUlt.ts, d = km({ lat: la, lon: lo }, { lat: vvUlt.la, lon: vvUlt.lo }); if (dt < 10000 || c.accuracy > 3000) return; if (!(d >= .5 || (dt >= 45000 && d >= .1) || dt >= 180000)) return }
+ vvUlt = { la, lo, ts: now }; patch('viagem', 'vivo', { p: { [f]: { la, lo, ts: now, por: ME } } });
+}
+async function vvTela() { try { if (navigator.wakeLock && document.visibilityState === 'visible' && !vvWl) { vvWl = await navigator.wakeLock.request('screen'); vvWl.addEventListener('release', () => { vvWl = null; renderVivo() }) } } catch (e) { vvWl = null } renderVivo() }
+function vvLiga(quieto) {
+ const f = myFam(); if (!f) { if (!quieto) openWho(); return } if (!navigator.geolocation) { if (!quieto) toast('Este navegador não deixa ler a localização'); return } if (vvW != null) return;
+ if (!vvOn()) LS.set('vivoOn', { f, t: Date.now() }); vvErr = '';
+ vvW = navigator.geolocation.watchPosition(p => { vvErr = ''; vvManda(p.coords) }, e => { vvErr = e.code === 1 ? 'negado' : 'sinal'; if (e.code === 1) vvDesliga(false); else renderVivo() }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
+ vvTela();
+}
+function vvDesliga(limpa) {
+ if (vvW != null) { try { navigator.geolocation.clearWatch(vvW) } catch (e) {} vvW = null } if (vvWl) { try { vvWl.release() } catch (e) {} vvWl = null }
+ const f = (LS.get('vivoOn', null) || {}).f || myFam(), mandei = !!vvUlt; LS.set('vivoOn', null); vvUlt = null; vvC = null;
+ if (limpa && f && (mandei || (vvCfg().p || {})[f])) patch('viagem', 'vivo', { p: { [f]: '' } }); renderVivo();
+}
+const lfLoad = () => lfP || (lfP = new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'lf/leaflet.css'; document.head.appendChild(l); const sc = document.createElement('script'); sc.src = 'lf/leaflet.js'; sc.onload = () => ok(); sc.onerror = () => { lfP = null; no(new Error('mapa')) }; document.head.appendChild(sc) }));
+function vvEnquadra() { if (!vvMapa) return; const pts = Object.values(vvMk).map(m => m.getLatLng()).concat([window.L.latLng(D.HOUSE.lat, D.HOUSE.lon)]); vvAuto = true; vvMapa.fitBounds(window.L.latLngBounds(pts), { paddingTopLeft: [60, 44], paddingBottomRight: [60, 56], maxZoom: 12, animate: false }); setTimeout(() => { vvAuto = false }, 300) }
+async function vvDesenha(L0) {
+ const box = $('#vivoMapa'); if (!L0.length) { box.hidden = true; return } try { await lfLoad() } catch (e) { box.hidden = true; return } box.hidden = false; const L = window.L; if (!$('#vivoMap').getClientRects().length) return;
+ if (!vvMapa) { vvMapa = L.map('vivoMap', { scrollWheelZoom: false, zoomSnap: .5 }); vvMapa.attributionControl.setPrefix(false); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(vvMapa); L.marker([D.HOUSE.lat, D.HOUSE.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'vvmk casa', html: '<b>Casa</b>', iconSize: [0, 0] }) }).addTo(vvMapa); vvMapa.on('dragstart zoomstart', () => { if (!vvAuto) vvMexeu = true }); vvMapa.setView([D.HOUSE.lat, D.HOUSE.lon], 8) }
+ vvMapa.invalidateSize(false); let mudou = false;
+ Object.keys(vvMk).forEach(f => { if (!L0.find(x => x.f === f)) { vvMk[f].remove(); delete vvMk[f]; mudou = true } });
+ L0.forEach(x => { const ll = [+x.p.la, +x.p.lo], html = `<img src="${BASE}carro-${x.f}-v1.jpg" alt=""><b>${esc(x.nome)}</b>`, cls = 'vvmk' + (x.velho ? ' velho' : ''); if (vvMk[x.f]) { vvMk[x.f].setLatLng(ll); if (vvMk[x.f]._cls !== cls) { vvMk[x.f].setIcon(L.divIcon({ className: cls, html, iconSize: [0, 0] })); vvMk[x.f]._cls = cls } } else { vvMk[x.f] = L.marker(ll, { keyboard: false, icon: L.divIcon({ className: cls, html, iconSize: [0, 0] }) }).addTo(vvMapa); vvMk[x.f]._cls = cls; mudou = true } });
+ if (!vvMexeu || mudou) vvEnquadra();
+}
+function vvPill() { let p = $('#vvPill'); if (vvW == null) { if (p) p.remove(); return } if (!p) { p = document.createElement('button'); p.id = 'vvPill'; p.type = 'button'; p.className = 'vvpill'; p.innerHTML = '<i></i>Ao vivo'; p.setAttribute('aria-label', 'Compartilhando a localização. Abrir o Comboio'); p.addEventListener('click', () => go('roteiro', 'comboio')); document.body.appendChild(p) } }
+function renderVivo() {
+ vvPill(); const el = $('#vivoRows'); if (!el) return; const fs = turma().familias, eu = myFam(), raw = vvCfg().p || {};
+ /* posição com mais de 24 horas sai do banco na primeira vez que alguém abre o app */
+ Object.entries(raw).forEach(([f, p]) => { if (p && p.ts && Date.now() - p.ts > VV_SOME && !vvLimpo.has(f)) { vvLimpo.add(f); patch('viagem', 'vivo', { p: { [f]: '' } }) } });
+ el.innerHTML = fs.map(f => { const x = vvLinha(f.id), l = vvLink(f.id); return `<div class="vvr${x.velho ? ' velho' : ''}${x.vazio ? ' vazio' : ''}">${carro(f.id, 'vvcar')}<div><b>${esc(f.nome.replace(/^Família\s+/i, ''))}${x.vivo ? '<i class="vvdot" aria-hidden="true"></i>' : ''}</b><span>${esc(x.t)}</span></div>${l ? `<a class="btn ghost sm" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${l.t === 'waze' ? 'Ver no Waze' : 'Ver no Maps'}</a>` : ''}</div>` }).join('');
+ const on = vvW != null, meuL = eu ? vvLink(eu) : null;
+ $('#vivoAcoes').innerHTML = eu ? `${on ? `<button type="button" class="btn coral" data-vv="parar">Parar de compartilhar</button>` : `<button type="button" class="btn" data-vv="ligar">${ic('pin')}Compartilhar minha localização</button>`}<button type="button" class="btn ghost" data-vv="link">${meuL ? 'Trocar o link do Waze' : 'Colar link do Waze'}</button><a class="btn ghost" href="https://waze.com/ul?ll=${D.HOUSE.lat.toFixed(5)}%2C${D.HOUSE.lon.toFixed(5)}&navigate=yes" target="_blank" rel="noopener noreferrer">Abrir no Waze até a casa</a>` : `<button type="button" class="btn ghost" data-vv="quem">Escolha quem é você para compartilhar</button>`;
+ $('#vivoNota').textContent = vvErr === 'negado' ? 'A localização está bloqueada para este app. Libere nas permissões do navegador e toque de novo em Compartilhar.' : on ? `Compartilhando${vvUlt ? ', último envio às ' + hm(new Date(vvUlt.ts)) : ': procurando o GPS'}. ${vvErr === 'sinal' ? 'Sem sinal de GPS agora. ' : ''}Deixe esta tela aberta: se trocar de app ou a tela apagar, a posição para de atualizar. ${vvWl ? 'A tela fica acesa sozinha enquanto estiver aqui.' : 'Este celular pode apagar a tela: aumente o tempo de bloqueio nos ajustes durante a viagem.'}` : 'A posição só aparece para quem tem o link da turma, guarda só o último ponto e some 24 horas depois.';
+ vvDesenha(fs.map(f => ({ f: f.id, nome: f.nome.replace(/^Família\s+/i, ''), p: vvPos(f.id), velho: vvPos(f.id) && Date.now() - vvPos(f.id).ts > VV_VELHO })).filter(x => x.p && (S.viagem[x.f] || {}).status !== 'chegou'));
+}
+function vvFolhaLigar() {
+ openSheet(`<p class="k">${ic('pin')}Ao vivo</p><h3>Compartilhar a localização deste celular</h3><ul class="ul" style="margin-top:8px"><li>O carro da sua família aparece no mapa do Comboio, para quem tem o link da turma.</li><li>Funciona com este app aberto na tela. Para navegar, use o Waze em outro celular do carro.</li><li>Fica só a última posição, sem histórico, e ela some 24 horas depois.</li><li>Desliga em Parar, quando a família marcar Chegamos ou depois de 16 horas.</li></ul><div class="fpgb" style="margin-top:14px"><button type="button" class="btn" id="vvOk">Começar a compartilhar</button><button type="button" class="btn ghost" id="vvNo">Agora não</button></div>`, el => { el.querySelector('#vvNo').addEventListener('click', closeSheet); el.querySelector('#vvOk').addEventListener('click', () => { closeSheet(); vvLiga(false); toast('Localização ligada. Deixe o app aberto.') }) });
+}
+function vvFolhaLink() {
+ const f = myFam(), cur = vvLink(f);
+ openSheet(`<p class="k">${ic('route')}Ao vivo</p><h3>Link do trajeto</h3><ol class="ul" style="padding-left:20px;margin:8px 0 10px"><li>No Waze, com a rota iniciada, toque no horário de chegada, na parte de baixo.</li><li>Toque em compartilhar o trajeto e copie o link.</li><li>Cole aqui. Todos da turma abrem e veem o carro e a previsão do Waze.</li></ol><p class="muted small" style="margin:0 0 10px">Também vale o link de Compartilhar local do Google Maps.</p><form id="vlF" class="erf"><label>Link<input class="inp" id="vlIn" inputmode="url" autocomplete="off" maxlength="600" placeholder="Cole o link aqui" value="${cur ? esc(cur.u) : ''}"></label><p class="small" id="vlMsg" style="margin:0;color:var(--coral);font-weight:700" hidden></p><div class="fpgb"><button class="btn">Salvar</button>${cur ? '<button type="button" class="btn ghost" id="vlDel">Tirar o link</button>' : ''}</div></form>`, el => {
+  el.querySelector('#vlF').addEventListener('submit', ev => { ev.preventDefault(); const ok = vvUrl(el.querySelector('#vlIn').value); if (!ok) { const m = el.querySelector('#vlMsg'); m.hidden = false; m.textContent = 'Não reconheci. Cole o link que o Waze ou o Google Maps gerou.'; return } closeSheet(); patch('viagem', 'vivo', { l: { [f]: { u: ok.u.slice(0, 600), por: ME, ts: Date.now() } } }); toast('Link salvo: a turma já pode acompanhar') });
+  const dl = el.querySelector('#vlDel'); if (dl) dl.addEventListener('click', () => { closeSheet(); patch('viagem', 'vivo', { l: { [f]: '' } }); toast('Link tirado') });
+ });
+}
+$('#vivoAcoes').addEventListener('click', e => { const b = e.target.closest('[data-vv]'); if (!b) return; const a = b.dataset.vv; if (a === 'quem') openWho(); else if (a === 'ligar') vvFolhaLigar(); else if (a === 'parar') { vvDesliga(true); toast('Localização desligada') } else if (a === 'link') vvFolhaLink() });
+$('#vivoFit').addEventListener('click', () => { vvMexeu = false; vvEnquadra() });
+$('#rtTabs').addEventListener('click', () => setTimeout(renderVivo, 80));
+addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] === 'roteiro') setTimeout(renderVivo, 120) });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && vvW != null) vvTela() });
+setInterval(() => { if (vvW != null && vvC) vvManda(vvC) }, 15000);
+setInterval(() => { if (vvW != null && (!vvOn() || (S.viagem[myFam()] || {}).status === 'chegou')) { vvDesliga(true); toast('Localização desligada') } }, 30000);
 const cvOpen = new Set();
 function renderConvoy() {
  const fs = turma().familias; const now = Date.now(); const rows = fs.map(f => ({ f, v: S.viagem[f.id] })).map(x => ({ ...x, r: x.v ? tripCalc(x.v, false) : null }));
  $('#convoy').innerHTML = rows.map(({ f, v, r }) => { if (!r) return `<div class="card cv">${carro(f.id, 'cvcar')}<div class="k">${ic('car')}${esc(f.nome)}</div><p class="muted" style="margin:6px 0 0">Ainda não montou a viagem.</p></div>`;
-  const pct = Math.max(0, Math.min(1, (now - r.start) / (r.end - r.start))); const st = v.status === 'chegou' ? '<span class="pill ok">Chegou</span>' : v.status === 'estrada' ? '<span class="pill">Na estrada</span>' : now < r.start ? '<span class="pill">Ainda em casa</span>' : '';
+  const lp = vvPos(f.id), lv = lp && now - lp.ts < VV_VELHO && r.km ? vvResta(f.id, lp) : null; const pct = Math.max(0, Math.min(1, lv ? 1 - lv.km / r.km : (now - r.start) / (r.end - r.start))); const st = v.status === 'chegou' ? '<span class="pill ok">Chegou</span>' : v.status === 'estrada' ? '<span class="pill">Na estrada</span>' : now < r.start ? '<span class="pill">Ainda em casa</span>' : '';
   return `<div class="card cv">${carro(f.id, 'cvcar')}<div class="k" style="justify-content:space-between">${esc(f.nome)} ${st}</div><div class="stat"><div><span>Sai de ${esc(v.ori === 'OUT' ? v.outN || 'outra cidade' : D.ORIGINS[v.ori])}</span><b>${hm(r.start)}</b></div><div><span>Chega</span><b>${hm(r.end)}</b></div></div><div class="bar"><i style="width:${(v.status === 'chegou' ? 1 : pct) * 100}%"></i><svg class="ic car-ic" style="left:${(v.status === 'chegou' ? 1 : pct) * 100}%"><use href="#i-car"/></svg></div><span class="small muted">${esc(D.ROUTES[v.route] ? D.ROUTES[v.route].n : '')}${r.pts.filter(p => p.stop).length ? ' · paradas: ' + r.pts.filter(p => p.stop).map(p => p.n.split(':')[0]).join(', ') : ''}</span>${(() => { const bk = tripCalc(v, true); return `<details class="cvd" data-f="${f.id}"${cvOpen.has(f.id) ? ' open' : ''}><summary>Ver a viagem completa</summary><p class="casag">Ida, ${dmy(r.start)}${r.km ? ' · ' + r.km + ' km' : ''}</p>${legsHtml(r)}<p class="casag">Volta, ${dmy(bk.start)}</p>${legsHtml(bk)}<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="${esc(r.maps)}" target="_blank" rel="noopener">${ic('map')}Rota da ida no Maps</a></div></details>` })()}</div>` }).join('');
  const ev = []; rows.forEach(({ f, r }) => { if (r) r.pts.forEach((p, i) => { if (i === 0) ev.push({ t: p.t, f, x: 'saem de ' + p.n }); else if (p.stop) ev.push({ t: p.t, f, x: `param em ${p.n.split(':')[0]} (${p.stop} min)` }); else if (p.end) ev.push({ t: p.t, f, x: 'chegam em Coroados', fim: 1 }) }) });
  ev.sort((a, b) => a.t - b.t); let dia = '';
@@ -623,6 +719,7 @@ function renderConvoy() {
  if (ok.length) { const first = ok.slice().sort((a, b) => a.r.end - b.r.end)[0]; notes.push(`<b>${esc(first.f.nome)}</b> chega primeiro, às ${hm(first.r.end)}${hm(first.r.end) < '15:00' && spDay(first.r.end) === '2026-12-18' ? ', antes do check-in: pegue a chave pelo app do Airbnb e faça a compra grande do mercado' : ''}.`) }
  for (let i = 0; i < ok.length; i++) for (let j = i + 1; j < ok.length; j++) { for (const p of ok[i].r.pts) { const q = ok[j].r.pts.find(x => x.n === p.n && !p.end && Math.abs(x.t - p.t) < 45 * 6e4); if (q && !/Casa|Paranavaí|Maringá/.test(p.n)) { notes.push(`Encontro possível em <b>${esc(p.n.split(':')[0])}</b> por volta das ${hm(p.t)}: ${esc(ok[i].f.nome)} e ${esc(ok[j].f.nome)}.`); break } } }
  $('#convoyNotes').innerHTML = notes.length ? `<div class="card" style="margin-top:14px"><div class="k">${ic('flag')}Leitura do comboio</div>${notes.map(n => `<p style="margin:6px 0">${n}</p>`).join('')}</div>` : '';
+ renderVivo();
 }
 $('#convoy').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details.cvd'); if (d) d.open ? cvOpen.add(d.dataset.f) : cvOpen.delete(d.dataset.f) }, true);
 on('viagem', () => { renderConvoy(); renderAgora(); if (curView !== 'roteiro') fillTrip(); else renderTripOut() });
@@ -1277,7 +1374,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-abre
 addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] === 'familia') renderFamilia() });
 function renderAll() { renderCasaTem(); renderFamilia(); renderMenu(); renderDesp(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
-drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
+drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); if (vvOn()) vvLiga(true); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });
 route();
 if (!abertura()) { if (!ME) setTimeout(() => openWho(true), 1800) }
