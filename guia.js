@@ -18,6 +18,7 @@ window.__startGuia = ({ $, go, LS, openSide, closeSide, toast }) => {
    { go: ['roteiro', 'minha'], sel: cartao('#tOri'), t: 'Minha viagem', x: 'Informe de onde sai, a hora, a rota e as paradas. O app calcula a chegada.' },
    { sel: '#tSave', t: 'Salvar', x: 'Ao salvar, o plano da sua família aparece para todos na aba Comboio.' },
    { sel: '#custoBox', opt: 1, t: 'Custo da estrada', x: 'Combustível e pedágio estimados, com o consumo do seu carro.' },
+   { go: ['roteiro', 'estrada'], sel: '#bgCard', t: 'Na estrada', x: 'Bingo do comboio entre os carros, brincadeiras por idade e a playlist que todos montam juntos. Para o dia 18 e para a volta.' },
    { go: ['roteiro', 'comboio'], sel: '#vivoBox', t: 'Ao vivo', x: 'No dia da estrada: cole o link do trajeto do Waze para todos acompanharem, ou deixe o app aberto no celular do passageiro para o carro aparecer no mapa. Nada é compartilhado sem você tocar no botão.' },
    { sel: '#convoy', t: 'Comboio', x: 'A viagem de todas as famílias: saída, chegada e, em Ver a viagem completa, cada parada. Embaixo, a ida de todo mundo na ordem. No dia, cada família toca em Saímos e Chegamos na aba Minha viagem.' }] },
   contas: { nome: 'Contas', passos: [

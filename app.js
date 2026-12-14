@@ -132,9 +132,18 @@ function tick() {
 function sunTimes(day) { const rad = Math.PI / 180, lat = D.HOUSE.lat, lw = -D.HOUSE.lon; const t = Date.parse(day + 'T12:00:00-03:00'); const Jd = t / 864e5 + 2440587.5; const n = Math.round(Jd - 2451545 - .0009 - lw / 360); const Js = 2451545 + .0009 + lw / 360 + n; const M = (357.5291 + .98560028 * (Js - 2451545)) % 360; const C = 1.9148 * Math.sin(M * rad) + .02 * Math.sin(2 * M * rad) + .0003 * Math.sin(3 * M * rad); const L = (M + 102.9372 + C + 180) % 360; const Jt = Js + .0053 * Math.sin(M * rad) - .0069 * Math.sin(2 * L * rad); const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad)); const w = Math.acos((Math.sin(-.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad; const toD = J => new Date((J - 2440587.5) * 864e5); return { rise: toD(Jt - w / 360), set: toD(Jt + w / 360) } }
 function moon(day) { const t = Date.parse(day + 'T21:00:00-03:00'); const a = (((t - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588853 + 29.530588853) % 29.530588853; const N = [[1.8, 'lua nova'], [5.5, 'lua crescente fina'], [9.2, 'quarto crescente'], [12.9, 'crescente gibosa'], [16.6, 'lua cheia'], [20.3, 'minguante gibosa'], [24, 'quarto minguante'], [27.7, 'minguante fina'], [30, 'lua nova']]; return N.find(x => a < x[0])[1] }
 function renderSun(dia) { const dd = dia || (D.DAYS.find(x => x.d === spDay()) ? spDay() : '2026-12-18'), dx = D.DAYS.find(x => x.d === dd); const st = sunTimes(dd); $('#sunBox').innerHTML = `<div><span>Nascer</span><b>${hm(st.rise)}</b></div><div><span>Pôr do sol</span><b>${hm(st.set)}</b></div><div><span>Luz do dia</span><b>${Math.round((st.set - st.rise) / 36e5 * 10) / 10} h</b></div>`; $('#moonTxt').textContent = `Noite de ${dx ? dx.w + ' ' + dd.slice(8) : 'hoje'}: ${moon(dd)}. Calculado para Coroados.` }
-let factI = Math.floor(Math.random() * D.FACTS.length);
-function renderFact() { const f = $('#fact'); f.style.opacity = 0; setTimeout(() => { f.textContent = D.FACTS[factI % D.FACTS.length]; f.style.opacity = 1 }, 200) }
-$('#factN').addEventListener('click', () => { factI++; renderFact() });
+/* ---------- você sabia: cartões com temas, um por tela ---------- */
+const FATOS = D.FATOS || (D.FACTS || []).map(t => ['guaratuba', t]);
+const fatoLista = el => { const tm = (el.dataset.fato || '').split(',').filter(Boolean); return FATOS.filter(f => !tm.length || tm.includes(f[0])) };
+function fatoMostra(el, passo) {
+ const L = fatoLista(el); if (!L.length) { el.hidden = true; return } if (el._i == null) el._i = Math.floor(Math.random() * L.length); else el._i = (el._i + (passo || 0) + L.length) % L.length;
+ const [tm, tx] = L[el._i];
+ if (!el.firstChild) el.innerHTML = `<div class="k">${ic('star')}Você sabia?<span class="ftm"></span></div><p class="fact"></p><div class="ftb"><button type="button" class="btn ghost sm" data-fn="1">Outra curiosidade</button><span class="small muted"></span></div>`;
+ const p = el.querySelector('.fact'); p.style.opacity = 0; setTimeout(() => { p.textContent = tx; p.style.opacity = 1 }, passo ? 180 : 0);
+ el.querySelector('.ftm').textContent = (D.FATO_TEMAS || {})[tm] || ''; el.querySelector('.ftb span').textContent = `${el._i + 1} de ${L.length}`;
+}
+function renderFact() { $$('[data-fato]').forEach(el => { if (!el.firstChild) fatoMostra(el) }) }
+document.addEventListener('click', e => { const b = e.target.closest('[data-fn]'); if (!b) return; const el = b.closest('[data-fato]'); if (el) fatoMostra(el, 1) });
 $('#cpAddr').addEventListener('click', () => copy(D.HOUSE.addrFull || ''));
 
 /* ---------- tempo ---------- */
@@ -291,6 +300,7 @@ function renderAgora() {
  const cards = [];
  if (!ME) cards.push(['users', 'Quem é você?', 'Escolha seu nome para personalizar o app.', () => openWho()]);
  const f = myFam();
+ if (spDay() === '2026-12-18' || spDay() === '2026-12-23') cards.unshift(['car', 'Diversão na estrada', 'Bingo do comboio, brincadeiras e a playlist da turma.', () => go('roteiro', 'estrada')]);
  if (ME && spDay() <= '2026-12-17' && dpItens().length && !dpMeus()) cards.unshift(['cart', 'Despensa: o que você leva de casa?', 'Diga o que leva e o que prefere comprar em Coroados.', () => go('comida', 'despensa')]);
  if (f) {
   const { done, total } = ckProgress(f);
@@ -522,7 +532,7 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 $('#menuBtn').addEventListener('click', openSide); $('#navMenu').addEventListener('click', openSide); $('#sideShade').addEventListener('click', closeSide);
 $('#sideWho').addEventListener('click', () => { closeSide(); openWho() });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSide() });
-function setSub(tabsId, t) { const tabs = $('#' + tabsId); const sec = tabs.closest('.view'); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); sec.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.p !== t); LS.set('sub:' + tabsId, t); SUBHOOK[tabsId] && SUBHOOK[tabsId](t); markNav() }
+function setSub(tabsId, t) { const tabs = $('#' + tabsId); const sec = tabs.closest('.view'); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); sec.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.p !== t); LS.set('sub:' + tabsId, t); const bo = tabs.querySelector('button.on'); if (bo && tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, bo.offsetLeft - (tabs.clientWidth - bo.offsetWidth) / 2), behavior: 'smooth' }); SUBHOOK[tabsId] && SUBHOOK[tabsId](t); markNav() }
 const SUBHOOK = {};
 Object.values(TABS).forEach(id => { $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSub(id, b.dataset.t) }) });
 const rvObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target) } }), { rootMargin: '0px 0px -6% 0px' }) : null;
@@ -730,7 +740,7 @@ const ICON = { car: 'car', fork: 'fork', home: 'home', cart: 'cart', sun: 'sun',
 function renderDays() {
  const today = spDay(); $('#days').innerHTML = D.DAYS.map((x, i) => `<button role="tab" aria-selected="${i === selDay}" class="${i === selDay ? 'on' : ''} ${x.d === today ? 'today' : ''}" data-i="${i}"><span>${x.w}</span><b>${x.n}</b><span>dez</span></button>`).join('');
  const Dy = D.DAYS[selDay], st = sunTimes(Dy.d); const items = [...Dy.i].sort((a, b) => (a[4] && !b[4]) ? 1 : (!a[4] && b[4]) ? -1 : a[0].localeCompare(b[0]));
- $('#dayPanel').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:16px 0 10px"><div><h3 style="font-size:22px">${esc(Dy.t)}</h3><span class="muted">${esc(Dy.s)}</span></div><span class="pill">${ic('sun', 'width:15px;height:15px')}${hm(st.rise)} · ${hm(st.set)}</span></div><ol class="steps">${items.map((x, k) => `<li class="${x[4] ? 'opt' : ''}" style="animation-delay:${k * 60}ms"><time>${x[0] === '--:--' ? 'cedo' : x[0]}</time><span class="dot"></span><div class="st"><h4>${ic(ICON[x[1]] || 'star')}${esc(x[2])}${x[4] ? ' <span class="tag">opcional</span>' : ''}</h4><p>${esc(x[3])}</p></div></li>`).join('')}</ol>`;
+ $('#dayPanel').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:16px 0 10px"><div><h3 style="font-size:22px">${esc(Dy.t)}</h3><span class="muted">${esc(Dy.s)}</span></div><span class="pill">${ic('sun', 'width:15px;height:15px')}${hm(st.rise)} · ${hm(st.set)}</span></div><ol class="steps">${items.map((x, k) => `<li class="${x[4] ? 'opt' : ''}" style="animation-delay:${k * 60}ms"><time>${x[0] === '--:--' ? 'cedo' : x[0]}</time><span class="dot"></span><div class="st"><h4>${ic(ICON[x[1]] || 'star')}${esc(x[2])}${x[4] ? ' <span class="tag">opcional</span>' : ''}</h4><p>${esc(x[3])}</p></div></li>`).join('')}</ol>${Dy.d === '2026-12-18' || Dy.d === '2026-12-23' ? `<button type="button" class="card esl" data-go="roteiro" data-sub="estrada"><i aria-hidden="true">🚗</i><div><b>Diversão na estrada</b><span>Bingo do comboio, brincadeiras por idade e a playlist da turma.</span></div>${ic('chev')}</button>` : ''}`;
 }
 $('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; selDay = +b.dataset.i; renderDays() });
 
@@ -913,7 +923,7 @@ function openExpense(ex) {
 $('#cpRes').addEventListener('click', () => { const fs = turma().familias, { B, total } = calc(), tr = transfers(B, fs); const ml = { pessoa: 'por pessoa (criança conta ½)', adulto: 'por adulto', familia: 'por família' }[turma().modo]; copy(`*Coroados 2026: acerto da Confraria*\nTotal: ${brl(total)} (${list('despesas').length} lançamentos) · divisão ${ml}\n\n` + fs.map(f => `${f.nome}: pagou ${brl(B[f.id].pago)}, parte ${brl(B[f.id].deve)}`).join('\n') + '\n\n*Pix para acertar:*\n' + (tr.length ? tr.map(t => `${famName(t[0])} → ${famName(t[1])}: ${brl(t[2])}${(famById(t[1]) || {}).pix ? ' (Pix: ' + famById(t[1]).pix + ')' : ''}`).join('\n') : 'Ninguém deve nada.')) });
 $('#cpCsv').addEventListener('click', () => { const fs = turma().familias; const rows = [['Data', 'Descrição', 'Categoria', 'Valor', 'Pagou', ...fs.map(f => 'Parte ' + f.nome)]]; list('despesas').sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(e => { const sh = shares(e, fs); rows.push([e.data || '', e.desc, catOf(e.cat)[1], String(e.valor).replace('.', ','), famName(e.pagou), ...fs.map(f => (sh[f.id] || 0).toFixed(2).replace('.', ','))]) }); copy(rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n')) });
 on('despesas', () => { renderContas(); renderAgora() }); on('acertos', renderContas);
-on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderDesp(); renderCheck(); renderAgora(); renderQuartos(); renderFones(); renderAvisos(); renderMe(); fillCasa() });
+on('config', () => { churras(); renderGfotos(); renderClima(); renderMe(); renderContas(); renderTurma(); renderColet(); renderEsc(); renderMenu(); renderDesp(); renderEstrada(); renderCheck(); renderAgora(); renderQuartos(); renderFones(); renderAvisos(); renderMe(); fillCasa() });
 
 /* ---------- confete ---------- */
 function confetti(n = 140, s) { window.som && window.som(s || (n > 100 ? 'festa' : 'boa')); if (RM) return; const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const cols = ['#e8664d', '#f0b44c', '#3cc0b6', '#6f82d8', '#fff']; const P2 = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 })); let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P2.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore() }); if (++t < 110) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height) })() }
@@ -1295,6 +1305,38 @@ $('#dpList').addEventListener('click', e => {
 $('#dpAdd').addEventListener('click', () => { if (cardQuem()) dpEditar(null) });
 $('#dpFora').addEventListener('click', e => { if (e.target.closest('#dpTir')) dpTirados() });
 $('#dpMerc').addEventListener('click', dpMandar);
+/* ---------- na estrada: bingo do comboio, brincadeiras e música (config/estrada) ---------- */
+const esCfg = () => S.config.estrada || {};
+let bgRonda = spDay() >= '2026-12-23' ? 'volta' : 'ida';
+const bgMarcas = (r, f) => (((esCfg().b || {})[r] || {})[f]) || {};
+function bgFam(r, f) { const m = bgMarcas(r, f), ok = (D.BINGO || []).filter(b => +m[b[0]] > 0); return { n: ok.length, fim: ok.length === D.BINGO.length ? Math.max(...ok.map(b => +m[b[0]])) : 0, mar: +m.mar || 0 } }
+function renderEstrada() {
+ const grid = $('#bgGrid'); if (!grid) return; const fs = turma().familias, eu = myFam(), nome = f => f.nome.replace(/^Família\s+/i, ''), tot = (D.BINGO || []).length;
+ $('#bgRonda').innerHTML = [['ida', 'Ida, dia 18'], ['volta', 'Volta, dia 23']].map(([k, t]) => `<button type="button" data-bgr="${k}" class="${bgRonda === k ? 'on' : ''}" aria-pressed="${bgRonda === k}">${t}</button>`).join('');
+ const R = fs.map(f => ({ f, ...bgFam(bgRonda, f.id) })), ven = R.filter(x => x.fim).sort((a, b) => a.fim - b.fim)[0], mar = R.filter(x => x.mar).sort((a, b) => a.mar - b.mar)[0], lider = Math.max(0, ...R.map(x => x.n));
+ $('#bgMar').innerHTML = mar ? `<p class="bgmar">🌊 <b>${esc(nome(mar.f))}</b> viu o mar primeiro, às ${hm(new Date(mar.mar))}.</p>` : '';
+ $('#bgPlacar').innerHTML = R.map(x => `<div class="bgl${x.f.id === eu ? ' eu' : ''}${ven && ven.f.id === x.f.id ? ' ven' : ''}">${carro(x.f.id, 'bgcar')}<div><b>${esc(nome(x.f))}${ven && ven.f.id === x.f.id ? ' · cartela cheia!' : x.n && x.n === lider && !ven ? ' · na frente' : ''}</b><span class="bgb"><i style="width:${Math.round(x.n / tot * 100)}%"></i></span></div><em>${x.n}/${tot}</em></div>`).join('');
+ const m = eu ? bgMarcas(bgRonda, eu) : {};
+ grid.innerHTML = (D.BINGO || []).map(([k, e, t]) => `<button type="button" class="bgi${+m[k] > 0 ? ' on' : ''}" data-bg="${k}" aria-pressed="${+m[k] > 0}"><i aria-hidden="true">${e}</i><span>${esc(t)}</span></button>`).join('') + (eu ? '' : `<p class="small muted" style="grid-column:1/-1;margin:4px 0 0">Escolha quem é você para marcar a cartela da sua família.</p>`);
+ /* brincadeiras */
+ const br = $('#brList'); if (!br.firstChild) br.innerHTML = (D.BRINC || []).map(([g, quem, L]) => `<details class="brg"${g === 'Para os de 7 a 10' ? ' open' : ''}><summary><b>${esc(g)}</b><span>${esc(quem)}</span></summary><ul class="brl">${L.map(([n, c]) => `<li><b>${esc(n)}</b><span>${esc(c)}</span></li>`).join('')}</ul></details>`).join('');
+ /* música */
+ const ms = Object.entries(esCfg().m || {}).filter(([, v]) => v && v.t).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+ $('#muList').innerHTML = ms.length ? `<ol class="mul">${ms.map(([id, v]) => `<li><div><b>${esc(v.t)}</b><span>${v.a ? esc(v.a) + ' · ' : ''}sugestão de ${esc(String(v.por || '').split(' ')[0] || 'alguém')}</span></div><a class="btn ghost sm" href="https://open.spotify.com/search/${encodeURIComponent((v.t + ' ' + (v.a || '')).trim())}" target="_blank" rel="noopener noreferrer">Ouvir</a><button type="button" class="mux" data-mux="${esc(id)}" aria-label="Tirar ${esc(v.t)}">${ic('x')}</button></li>`).join('')}</ol>` : '<p class="small muted" style="margin:0">Ninguém sugeriu ainda. Comece a lista.</p>';
+ const mj = $('#muJogos'); if (!mj.firstChild) mj.innerHTML = `<ul class="brl">${((D.MUSICA || {}).jogos || []).map(([n, c]) => `<li><b>${esc(n)}</b><span>${esc(c)}</span></li>`).join('')}</ul>`;
+ $('#muPeq').textContent = (D.MUSICA || {}).pequenos ? 'Para os pequenos: ' + D.MUSICA.pequenos.join(', ') + '.' : '';
+}
+$('#bgRonda').addEventListener('click', e => { const b = e.target.closest('[data-bgr]'); if (!b) return; bgRonda = b.dataset.bgr; renderEstrada() });
+$('#bgGrid').addEventListener('click', e => {
+ const b = e.target.closest('[data-bg]'); if (!b) return; const f = myFam(); if (!f) { openWho(); return } const k = b.dataset.bg, on = +bgMarcas(bgRonda, f)[k] > 0, antes = bgFam(bgRonda, f).n;
+ const marEra = turma().familias.some(x => bgFam(bgRonda, x.id).mar);
+ patch('config', 'estrada', { b: { [bgRonda]: { [f]: { [k]: on ? '' : Date.now() } } } });
+ if (on) { window.som && window.som('tic'); return }
+ if (antes + 1 === D.BINGO.length) confetti(160, 'festa'); else if (k === 'mar' && !marEra) { confetti(110, 'boa'); toast('Vocês viram o mar primeiro!') } else window.som && window.som('tic');
+});
+$('#brSort').addEventListener('click', () => { const L = (D.BRINC || []).flatMap(([g, , l]) => l.map(x => [g, ...x])), x = L[Math.floor(Math.random() * L.length)], el = $('#brSorteio'); el.hidden = false; el.innerHTML = `<span>${esc(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p>`; window.som && window.som('catraca') });
+$('#muForm').addEventListener('submit', e => { e.preventDefault(); if (!ME) { openWho(); return } const t = $('#muT').value.trim().slice(0, 60), a = $('#muA').value.trim().slice(0, 40); if (!t) return; if (Object.values(esCfg().m || {}).filter(v => v && v.t).length >= 80) { toast('A playlist já está cheia'); return } patch('config', 'estrada', { m: { [uid('m')]: { t, a, por: ME, f: myFam() || '', ts: Date.now() } } }); $('#muT').value = ''; $('#muA').value = ''; $('#muT').blur(); toast('Música sugerida') });
+$('#muList').addEventListener('click', e => { const b = e.target.closest('[data-mux]'); if (!b) return; const id = b.dataset.mux, antes = (esCfg().m || {})[id]; if (!antes) return; patch('config', 'estrada', { m: { [id]: '' } }); toast('Música tirada da lista', () => patch('config', 'estrada', { m: { [id]: antes } })) });
 function renderCasaTem() { const el = $('#casaTem'); if (!el || !D.CASA_TEM) return; el.innerHTML = `<div class="k">${ic('home')}A casa</div><h3>O que tem lá</h3><p class="casalv">${ic('flag')}<span>${esc(D.CASA_LEVAR || '')}</span></p>${D.CASA_TEM.map(g => `<p class="casag">${esc(g[0])}</p><ul class="ul">${g[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small muted" style="margin-top:10px">Conforme o anúncio do Airbnb.</p>` }
 function fillCasa() { const c = S.config.casa || {}; const a = document.activeElement; if (a && ['nWifi', 'nPass', 'nObs'].includes(a.id)) return; $('#nWifi').value = c.wifi || ''; $('#nPass').value = c.senha || ''; $('#nObs').value = c.obs || '' }
 $('#nSave').addEventListener('click', async () => { await save('config', 'casa', { wifi: $('#nWifi').value.slice(0, 80), senha: $('#nPass').value.slice(0, 80), obs: $('#nObs').value.slice(0, 400) }); $('#nMsg').textContent = 'Salvo' });
@@ -1372,7 +1414,7 @@ $('#famSel').addEventListener('click', e => { const b = e.target.closest('[data-
 document.addEventListener('click', e => { const b = e.target.closest('[data-abrefam]'); if (b) { e.preventDefault(); abrirFamilia(b.dataset.abrefam) } });
 ['config', 'viagem', 'check', 'despesas', 'acertos'].forEach(c => on(c, () => { if (curView === 'familia') renderFamilia() }));
 addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] === 'familia') renderFamilia() });
-function renderAll() { renderCasaTem(); renderFamilia(); renderMenu(); renderDesp(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
+function renderAll() { renderEstrada(); renderCasaTem(); renderFamilia(); renderMenu(); renderDesp(); renderMe(); renderClima(); renderAgora(); renderCheck(); renderColet(); renderToday(); renderTurma(); renderAlbum(); fillTrip(); renderConvoy(); renderDays(); renderX(); renderContas(); renderAm(); renderDesejos(); renderPistas(); renderPalp(); renderRv(); renderScore(); renderEsc(); renderComp(); fillCasa(); renderOut() }
 Object.values(TABS).forEach(id => { const btns = [...document.querySelectorAll('#' + id + ' button')].map(b => b.dataset.t), sv = LS.get('sub:' + id, btns[0]); setSub(id, btns.includes(sv) ? sv : btns[0]) });
 drawWheel(); churras(); renderSun(); renderFact(); renderAll(); syncTxt(); tick(); if (vvOn()) vvLiga(true); setInterval(tick, 1000); setInterval(() => { renderAgora(); if (curView === 'roteiro') renderConvoy() }, 60000);
 window.__startGuia && window.__startGuia({ $, go, LS, openSide, closeSide, toast });
