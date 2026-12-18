@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="cotb-v" content="1797267136-77f3b5bd1d62">
+<meta name="cotb-v" content="1797623969-42305296e1dd">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confraria on the Beach</title>
 <meta name="description" content="O app da turma para a praia de dezembro.">
@@ -749,9 +749,10 @@ ul.ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}ul.ul li{margin:4px 0}
   <div class="pane" data-p="escalas"><div class="card"><div class="k"><svg class="ic"><use href="#i-users"/></svg>Rodízio entre as famílias</div><h3 id="escHoje">Escalas da casa</h3><p class="small muted" style="margin:2px 0 10px">É só uma sugestão de partida, para dividir o trabalho por igual. Toque em qualquer tarefa para passar para outra família. A troca vale para todos na hora.</p><div class="esc" id="esc"></div><div class="escsoma" id="escSoma" aria-label="Tarefas por família"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="escSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear de novo</button><button class="btn ghost" id="escReset">Voltar à sugestão</button></div></div></div>
   <div class="pane" data-p="regras" hidden><div class="cols">
    <div class="card"><div class="k"><svg class="ic"><use href="#i-home"/></svg>Endereço</div><div class="big" data-txt="addr"></div><p class="muted small" style="margin:4px 0 10px"><span data-txt="addr2"></span>. Quatro quartos (duas suítes), piscina, ar e Wi-Fi, a 50 m da praia. Casa térrea, sem escadas.</p><div class="stat"><div><span>Check-in</span><b>sex 18 · 15h</b></div><div><span>Checkout</span><b>qua 23 · 12h</b></div></div><div class="row"><a class="btn" href="#" data-geo="waze" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="#" data-geo="maps" target="_blank" rel="noopener">Maps</a><button class="btn ghost" id="cpAddr" aria-label="Copiar endereço"><svg class="ic"><use href="#i-copy"/></svg></button></div></div>
+   <div class="card" id="wifiCard"></div>
    <div class="card" id="casaTem"></div>
    <div class="card"><div class="k"><svg class="ic"><use href="#i-key"/></svg>Quartos</div><h3>Quem dorme onde</h3><p class="small muted" style="margin:2px 0 10px">Sugestão de partida: uma família por quarto; a casa tem duas suítes. Toque numa pessoa para mudar de quarto e no nome do quarto para descrever as camas.</p><div id="quartos"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="qSort"><svg class="ic"><use href="#i-dice"/></svg>Sortear entre as famílias</button><button class="btn ghost" id="qReset">Voltar à sugestão</button></div></div>
-   <div class="card"><div class="k"><svg class="ic"><use href="#i-wifi"/></svg>Anotações da casa</div><label class="lb" for="nWifi">Rede Wi-Fi</label><input class="inp" id="nWifi" placeholder="preencher na chegada"><label class="lb" for="nPass">Senha do Wi-Fi</label><input class="inp" id="nPass" placeholder="preencher na chegada"><label class="lb" for="nObs">Recados (chave, portão, lixo, gás)</label><textarea class="inp" id="nObs" rows="3"></textarea><div class="row" style="margin-top:0"><button class="btn" id="nSave">Salvar</button><span class="small muted" id="nMsg"></span></div></div>
+   <div class="card"><div class="k"><svg class="ic"><use href="#i-wifi"/></svg>Anotações da casa</div><label class="lb" for="nWifi">Rede Wi-Fi</label><input class="inp" id="nWifi" placeholder="preencher na chegada"><label class="lb" for="nPass">Senha do Wi-Fi</label><input class="inp" id="nPass" placeholder="preencher na chegada"><label class="lb" for="nWifi5">Rede 5G (opcional)</label><input class="inp" id="nWifi5" placeholder="o nome exato, como aparece no celular"><label class="lb" for="nObs">Recados (chave, portão, lixo, gás)</label><textarea class="inp" id="nObs" rows="3"></textarea><div class="row" style="margin-top:0"><button class="btn" id="nSave">Salvar</button><span class="small muted" id="nMsg"></span></div></div>
    <div class="card"><h3>Regras do anúncio</h3><ul class="ul"><li>Check-in a partir das 15h de sex 18; checkout até 12h de qua 23.</li><li>Até 15 hóspedes para pernoite.</li><li>Animais de estimação permitidos e permitido fumar.</li><li>Câmeras de segurança na parte externa.</li><li>Detector de fumaça e de monóxido não informados pelo anfitrião.</li><li>Fale com o anfitrião pelo app do Airbnb.</li></ul></div>
    <div class="card"><h3>Checklist de saída</h3><div id="outCk" style="margin-top:6px"></div></div>
   </div></div>
@@ -1342,11 +1343,19 @@ main::after{content:"Boa praia, Confraria!";display:block;margin-top:44px;paddin
 .mul{list-style:none;margin:0;padding:0;display:grid}.mul li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mul li:first-child{border-top:0}
 .mul li>div{display:grid;gap:1px;min-width:0}.mul b{font-size:14px}.mul span{font-size:12.5px;color:var(--mute)}.mul .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
 .mux{width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center}.mux .ic{width:15px;height:15px}
+
+/* ---------- Wi-Fi da casa ---------- */
+.wfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.wfi{display:grid;justify-items:center;gap:4px;text-align:center}.wfi b{font-size:15px;margin-top:4px;word-break:break-word}.wfi span{font-size:12.5px;color:var(--mute)}
+.wfq{width:100%;max-width:200px;padding:8px;border-radius:18px;border:1.5px solid var(--line);background:#fff;cursor:zoom-in;line-height:0}.wfq svg{width:100%;height:auto;display:block}
+.wfp{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;border-radius:14px;background:var(--bg)}.wfp span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.wfp b{font:800 18px var(--font);letter-spacing:.06em;user-select:all}.wfp .btn{margin-left:auto;min-height:38px}.wfp .btn .ic{width:16px;height:16px}
+.wfbig{margin:8px auto 0;max-width:320px;padding:12px;border-radius:20px;background:#fff;line-height:0}.wfbig svg{width:100%;height:auto}
 </style>
 <script src="hero.js?v=b386fa1c"></script>
 <script src="som.js?v=0fe08fb5"></script>
 <script src="guia.js?v=d046f662"></script>
-<script src="app.js?v=6dac4218"></script>
+<script src="app.js?v=07a4ffd4"></script>
 <script src="versao.js?v=1c437edb"></script>
 <script src="boot.js?v=6c48b29f"></script>
 </body>
